@@ -12,12 +12,23 @@ batch work. Everything analytical lives in the engine, not here.
 from __future__ import annotations
 
 import logging
+import sys
+from pathlib import Path
 
-import streamlit as st
-from PIL import Image
+# Streamlit's script runner puts *this file's* directory on sys.path, not the
+# working directory, so `streamlit run investment_thesis_matcher/app.py` cannot
+# import the package that contains it. Put the repo root on the path before any
+# package import. Self-locating, so it holds under `streamlit run`,
+# `python -m streamlit run`, and from any working directory.
+_REPO_ROOT = Path(__file__).resolve().parent.parent
+if str(_REPO_ROOT) not in sys.path:
+    sys.path.insert(0, str(_REPO_ROOT))
 
-from investment_thesis_matcher.config import CONFIG, configure_logging
-from investment_thesis_matcher.ui import analyze, console, theme
+import streamlit as st  # noqa: E402
+from PIL import Image  # noqa: E402
+
+from investment_thesis_matcher.config import CONFIG, configure_logging  # noqa: E402
+from investment_thesis_matcher.ui import analyze, console, theme  # noqa: E402
 
 configure_logging()
 logger = logging.getLogger(__name__)

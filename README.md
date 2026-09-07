@@ -632,6 +632,16 @@ wiped on every deploy. **Railway → service → Volumes → New Volume**, mount
 
 Generated PDFs and JSON need no volume: the UI streams downloads from memory.
 
+### A note on the entry point
+
+`app.py` puts the repo root on `sys.path` before importing its own package.
+That is not incidental: Streamlit's script runner adds the *script's* directory
+to `sys.path`, never the working directory, so
+`streamlit run investment_thesis_matcher/app.py` cannot import the package that
+contains it without help. The bootstrap is self-locating, so the app starts the
+same way under `streamlit run`, `python -m streamlit run`, and from any working
+directory. `test_deployment.py` reproduces that exact launch condition.
+
 ### 4. Health and timeouts
 
 Railway health-checks `/_stcore/health`, which Streamlit serves. Note that a
@@ -887,7 +897,7 @@ investment_thesis_matcher/
 │   ├── normalization.py       # money, stages, sectors, geographies, models
 │   └── validation.py          # advisory validation of every input
 ├── examples/                  # investor, startup, batch and sample output
-└── tests/                     # 362 unit and integration tests
+└── tests/                     # 375 unit and integration tests
 
 tools/build_brand_assets.py    # regenerates the favicon set and brand mark
 ```
@@ -901,7 +911,7 @@ knowledge of Streamlit, the CLI or the renderers — which is exactly what lets
 ## Testing
 
 ```bash
-python -m pytest investment_thesis_matcher/tests -q          # all 362
+python -m pytest investment_thesis_matcher/tests -q          # all 375
 python -m pytest investment_thesis_matcher/tests -q -k pdf   # a subset
 ```
 
