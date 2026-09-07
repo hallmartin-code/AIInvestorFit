@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+
+# Local configuration and secrets
+.env
+config.local.yaml
+config.local.json
+
+# Generated artefacts (sample outputs under examples/ are committed)
+investment_thesis_matcher/output/
+data/
+*.sqlite3

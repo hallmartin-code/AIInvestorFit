@@ -1,0 +1,165 @@
+{
+  "profile_id": "meridian-health-ventures",
+  "identity": {
+    "name": "Dana Whitfield",
+    "firm": "Meridian Health Ventures",
+    "investor_type": "Venture capital fund",
+    "website": "https://meridianhealth.vc",
+    "email": "dana@meridianhealth.vc",
+    "linkedin_url": "https://www.linkedin.com/in/dana-whitfield-mhv",
+    "location": "Austin, TX"
+  },
+  "mandate": {
+    "stages": ["Seed", "Series A"],
+    "sectors": ["Healthcare", "Medical Devices / Diagnostics", "Artificial Intelligence"],
+    "subsectors": [
+      "clinical decision support",
+      "remote patient monitoring",
+      "diagnostics",
+      "cardiology"
+    ],
+    "geographies": ["United States", "Canada"],
+    "check_min": 500000,
+    "check_max": 2500000,
+    "check_typical": 1250000,
+    "target_ownership_pct": 6.0,
+    "will_lead": true,
+    "follow_on_capacity": true,
+    "business_models": ["B2B SaaS", "B2B"],
+    "minimum_traction": "At least three paying health-system customers or a completed pivotal study",
+    "minimum_revenue": 250000,
+    "target_company_maturity": "Commercial-stage with repeatable sales motion",
+    "constraint_levels": {
+      "stage": "Requirement",
+      "sector": "Strong preference",
+      "geography": "Requirement",
+      "check_size": "Requirement",
+      "business_model": "Preference",
+      "revenue": "Preference",
+      "ownership": "Strong preference"
+    }
+  },
+  "return_profile": {
+    "target_multiple": 10.0,
+    "target_irr_pct": 30.0,
+    "investment_horizon_years": 7.0,
+    "exit_expectations": "Strategic acquisition by a medtech or health IT incumbent",
+    "preferred_exit_paths": ["Strategic acquisition", "Private equity recapitalisation"],
+    "risk_tolerance": "High"
+  },
+  "strategic_interests": {
+    "technology_themes": [
+      "clinical AI",
+      "FDA cleared software",
+      "sensor hardware",
+      "predictive analytics"
+    ],
+    "market_themes": ["value-based care", "hospital cost reduction", "chronic disease"],
+    "corporate_priorities": ["reduce readmissions"],
+    "distribution_opportunities": ["integrated delivery networks", "group purchasing organizations"],
+    "partnership_interests": ["health system pilots"],
+    "geographic_expansion": ["Texas", "Southeast United States"],
+    "intellectual_property_interests": ["issued patents"],
+    "data_asset_interests": ["proprietary clinical datasets"],
+    "platform_opportunities": ["EHR integration"],
+    "impact_goals": ["expanding access to specialist care"]
+  },
+  "exclusions": {
+    "excluded_sectors": ["Web3 / Digital Assets", "gambling", "tobacco", "cannabis"],
+    "excluded_geographies": ["China", "Russia"],
+    "excluded_stages": ["Pre-IPO", "Growth"],
+    "excluded_business_models": ["Services"],
+    "minimum_revenue_required": null,
+    "regulatory_restrictions": ["direct-to-consumer controlled substances"],
+    "conflict_restrictions": [],
+    "esg_restrictions": ["fossil fuel extraction"],
+    "competitive_conflicts": ["automated ECG interpretation"],
+    "notes": "Fund LPA prohibits gambling, tobacco and cannabis exposure."
+  },
+  "portfolio": [
+    {
+      "company": "PulseGrid Health",
+      "sector": "Healthcare",
+      "subsector": "remote patient monitoring",
+      "geography": "Nashville, TN",
+      "stage": "Series A",
+      "business_model": "B2B SaaS",
+      "investment_date": "2023-04-11",
+      "status": "Active",
+      "relationship": "Board seat",
+      "description": "Remote monitoring platform for heart failure patients discharged from hospital.",
+      "strategic_notes": "Sells to cardiology service lines in integrated delivery networks."
+    },
+    {
+      "company": "Verabase",
+      "sector": "Data Infrastructure",
+      "subsector": "clinical data pipelines",
+      "geography": "Boston, MA",
+      "stage": "Seed",
+      "business_model": "B2B SaaS",
+      "investment_date": "2024-01-22",
+      "status": "Active",
+      "relationship": "Passive",
+      "description": "De-identification and pipeline tooling for hospital data teams.",
+      "strategic_notes": "Infrastructure layer; complements clinical applications."
+    },
+    {
+      "company": "Northlane Surgical",
+      "sector": "Medical Devices / Diagnostics",
+      "subsector": "surgical robotics",
+      "geography": "Minneapolis, MN",
+      "stage": "Series A",
+      "business_model": "Hardware",
+      "investment_date": "2022-09-30",
+      "status": "Active",
+      "relationship": "Observer",
+      "description": "Robotic assistance for minimally invasive orthopedic procedures."
+    },
+    {
+      "company": "Cadence Diagnostics",
+      "sector": "Medical Devices / Diagnostics",
+      "subsector": "automated ECG interpretation",
+      "geography": "San Diego, CA",
+      "stage": "Series A",
+      "business_model": "B2B",
+      "investment_date": "2023-11-05",
+      "status": "Active",
+      "relationship": "Board seat",
+      "description": "FDA cleared automated ECG interpretation software sold to hospitals and cardiology groups.",
+      "strategic_notes": "Core cardiology diagnostics position; protect against direct competition."
+    },
+    {
+      "company": "Solstice Learning",
+      "sector": "Education",
+      "subsector": "clinician training",
+      "geography": "Toronto, Canada",
+      "stage": "Seed",
+      "business_model": "B2B SaaS",
+      "investment_date": "2024-06-18",
+      "status": "Active",
+      "relationship": "Passive",
+      "description": "Continuing medical education platform for nursing staff."
+    },
+    {
+      "company": "Harbor Bio",
+      "sector": "Biotech / Therapeutics",
+      "subsector": "cardiometabolic therapeutics",
+      "geography": "Philadelphia, PA",
+      "stage": "Seed",
+      "business_model": "Licensing / Royalty",
+      "investment_date": "2021-07-14",
+      "status": "Exited",
+      "relationship": "Passive",
+      "description": "Small molecule programme for heart failure; acquired 2024."
+    }
+  ],
+  "consent": {
+    "data_source": "Investor completed the TEN Capital mandate form at the 2026 Austin summit",
+    "consent_status": "Explicit",
+    "consent_timestamp": "2026-03-14T15:22:00+00:00",
+    "permission_store_profile": true,
+    "permission_use_for_matching": true,
+    "permission_to_contact": true,
+    "notes": "Consent captured in writing; renewal due March 2027."
+  }
+}

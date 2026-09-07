@@ -1,0 +1,558 @@
+{
+  "record_type": "investor_thesis_match",
+  "schema_version": "1.0",
+  "investor": {
+    "name": "Dana Whitfield",
+    "firm": "Meridian Health Ventures",
+    "email": "dana@meridianhealth.vc",
+    "investor_type": "Venture capital fund",
+    "location": "Austin, TX",
+    "website": "https://meridianhealth.vc",
+    "linkedin_url": "https://www.linkedin.com/in/dana-whitfield-mhv"
+  },
+  "startup": {
+    "name": "Stratus Clinical, Inc.",
+    "sector": "Healthcare",
+    "stage": "Seed",
+    "geography": "Austin, TX",
+    "raise_amount": 4500000,
+    "website": "https://stratusclinical.com",
+    "source_file": null,
+    "slide_count": 0
+  },
+  "mandate": {
+    "stages": [
+      "Seed",
+      "Series A"
+    ],
+    "sectors": [
+      "Healthcare",
+      "Medical Devices / Diagnostics",
+      "Artificial Intelligence"
+    ],
+    "geographies": [
+      "United States",
+      "Canada"
+    ],
+    "check_min": 500000.0,
+    "check_max": 2500000.0,
+    "target_ownership": 6.0,
+    "strategic_interests": [
+      "clinical AI",
+      "FDA cleared software",
+      "sensor hardware",
+      "predictive analytics",
+      "value-based care",
+      "hospital cost reduction",
+      "chronic disease",
+      "reduce readmissions",
+      "integrated delivery networks",
+      "group purchasing organizations",
+      "health system pilots",
+      "Texas",
+      "Southeast United States",
+      "issued patents",
+      "proprietary clinical datasets",
+      "EHR integration",
+      "expanding access to specialist care"
+    ],
+    "exclusions": [
+      "Sectors: Web3 / Digital Assets, gambling, tobacco, cannabis",
+      "Geographies: China, Russia",
+      "Stages: Pre-IPO, Growth",
+      "Models: Services",
+      "Regulatory: direct-to-consumer controlled substances",
+      "ESG: fossil fuel extraction",
+      "Competitive: automated ECG interpretation"
+    ]
+  },
+  "fit": {
+    "overall_score": 94.9,
+    "stage_score": 15.0,
+    "sector_score": 17.1,
+    "geography_score": 10.0,
+    "check_size_score": 15.0,
+    "ownership_score": 9.0,
+    "return_score": 10.0,
+    "strategic_score": 10.0,
+    "portfolio_score": 8.8,
+    "constraint_status": "PASS",
+    "confidence": 100.0
+  },
+  "portfolio_analysis": {
+    "overlap": [
+      {
+        "company": "PulseGrid Health",
+        "type": "Adjacent",
+        "dimensions": [
+          "sector",
+          "geography",
+          "business model"
+        ],
+        "rationale": "Sits adjacent to PulseGrid Health on sector, geography, business model.",
+        "similarity": 0.06
+      },
+      {
+        "company": "Cadence Diagnostics",
+        "type": "Adjacent",
+        "dimensions": [
+          "adjacent sector",
+          "customer",
+          "geography"
+        ],
+        "rationale": "Sits adjacent to Cadence Diagnostics on adjacent sector, customer, geography.",
+        "similarity": 0.046
+      },
+      {
+        "company": "Verabase",
+        "type": "Adjacent",
+        "dimensions": [
+          "adjacent sector",
+          "customer",
+          "geography",
+          "business model"
+        ],
+        "rationale": "Sits adjacent to Verabase on adjacent sector, customer, geography, business model.",
+        "similarity": 0.034
+      },
+      {
+        "company": "Solstice Learning",
+        "type": "Adjacent",
+        "dimensions": [
+          "geography",
+          "business model"
+        ],
+        "rationale": "Sits adjacent to Solstice Learning on geography, business model.",
+        "similarity": 0.02
+      },
+      {
+        "company": "Northlane Surgical",
+        "type": "Adjacent",
+        "dimensions": [
+          "adjacent sector",
+          "geography"
+        ],
+        "rationale": "Sits adjacent to Northlane Surgical on adjacent sector, geography.",
+        "similarity": 0.007
+      }
+    ],
+    "diversification_impact": "Adds technology diversification; other dimensions already represented.",
+    "conflict_risk": "Low"
+  },
+  "likely_objections": [
+    {
+      "title": "No material objection identified",
+      "rationale": "The opportunity matches the recorded mandate on every dimension the available data could test.",
+      "tied_to": "Full mandate",
+      "severity": "Low"
+    }
+  ],
+  "diligence_priorities": [
+    {
+      "question": "Break down the $1.40M revenue by contract type, recognition basis and customer concentration.",
+      "category": "Revenue quality",
+      "why_it_matters": "Pilot, grant and one-off revenue do not underwrite the growth case that the return model depends on."
+    },
+    {
+      "question": "Confirm the regulatory pathway, current status and the cost and timeline to the next regulatory milestone. Deck states: Completed a prospective validation study across four health .",
+      "category": "Regulatory path",
+      "why_it_matters": "Healthcare value is gated on regulatory events, not commercial traction."
+    },
+    {
+      "question": "Quantify customer concentration (Top 3 health systems represent 41% of ARR) and contractual renewal terms.",
+      "category": "Customer validation",
+      "why_it_matters": "Concentrated revenue makes the growth case dependent on a small number of renewals."
+    },
+    {
+      "question": "Confirm total capital required to reach the next financing milestone and the runway the round buys.",
+      "category": "Capital requirements",
+      "why_it_matters": "A round that does not reach the next milestone creates an immediate bridge risk."
+    }
+  ],
+  "recommended_action": "HIGH PRIORITY INTRODUCTION",
+  "interests": [
+    "clinical AI",
+    "FDA cleared software",
+    "sensor hardware",
+    "predictive analytics",
+    "value-based care",
+    "hospital cost reduction",
+    "chronic disease",
+    "reduce readmissions",
+    "integrated delivery networks",
+    "group purchasing organizations",
+    "health system pilots",
+    "Texas",
+    "Southeast United States",
+    "issued patents",
+    "proprietary clinical datasets",
+    "EHR integration",
+    "expanding access to specialist care"
+  ],
+  "activity_timestamp": "2026-09-07T18:22:00.014516+00:00",
+  "consent_status": "Explicit",
+  "explanation": {
+    "recommendation_rationale": "Strong alignment across stage, sector, geography and deal mechanics with no mandate conflicts. Move this to the top of the introduction queue.",
+    "component_rationales": [
+      {
+        "component": "stage",
+        "label": "Stage",
+        "score": 15.0,
+        "max_points": 15.0,
+        "rationale": "Seed is an exact match for the mandate (Seed, Series A).",
+        "evidence": [
+          "Startup stage from: Investor data room + founder questionnaire (manual entry)"
+        ],
+        "neutral_award": false
+      },
+      {
+        "component": "sector",
+        "label": "Sector",
+        "score": 17.1,
+        "max_points": 20.0,
+        "rationale": "Healthcare is a direct match for the mandate sector Healthcare. Subsector alignment 67%, thematic keyword overlap 69%.",
+        "evidence": [
+          "Subsector match: clinical decision support, cardiology",
+          "Sector inputs from: Investor data room + founder questionnaire (manual entry)"
+        ],
+        "neutral_award": false
+      },
+      {
+        "component": "geography",
+        "label": "Geography",
+        "score": 10.0,
+        "max_points": 10.0,
+        "rationale": "Mandate geographies: United States, Canada. HQ alignment 100%, target-market alignment 100%.",
+        "evidence": [
+          "HQ Austin, TX falls inside mandate geography 'United States'.",
+          "Target market 'United States' matches 'United States'."
+        ],
+        "neutral_award": false
+      },
+      {
+        "component": "check_size",
+        "label": "Check Size",
+        "score": 15.0,
+        "max_points": 15.0,
+        "rationale": "A $1.25M check sits comfortably inside a $4.50M round with $2.90M remaining.",
+        "evidence": [
+          "Likely check $1.25M against a $4.50M round.",
+          "Round data from: Investor data room + founder questionnaire (manual entry)"
+        ],
+        "neutral_award": false
+      },
+      {
+        "component": "ownership",
+        "label": "Ownership",
+        "score": 9.01,
+        "max_points": 10.0,
+        "rationale": "A $1.25M check into a $22.50M post-money (pre-money plus round size (calculated)) implies 5.6% ownership against a 6.0% target.",
+        "evidence": [
+          "Valuation from: Investor data room + founder questionnaire (manual entry)",
+          "Ownership basis: pre-money plus round size (calculated)",
+          "Investor is willing to lead, so a larger allocation may be negotiable."
+        ],
+        "neutral_award": false
+      },
+      {
+        "component": "return_potential",
+        "label": "Return Potential",
+        "score": 10.0,
+        "max_points": 10.0,
+        "rationale": "A 10x target on a $22.50M entry requires an exit of roughly $409.09M; available evidence supports $1.05B.",
+        "evidence": [
+          "Exit capacity $1.05B (comparable exit value (Investor data room + founder questionnaire (manual entry))).",
+          "Valuation basis: pre-money plus round size (calculated).",
+          "Assumes 55% of ownership survives to exit."
+        ],
+        "neutral_award": false
+      },
+      {
+        "component": "strategic",
+        "label": "Strategic Alignment",
+        "score": 10.0,
+        "max_points": 10.0,
+        "rationale": "Matches 12 of 17 stated strategic interests: clinical AI, FDA cleared software, predictive analytics, value-based care, and others.",
+        "evidence": [
+          "Tested against 17 recorded strategic interests.",
+          "Matched: clinical AI, FDA cleared software, predictive analytics, value-based care, integrated delivery networks"
+        ],
+        "neutral_award": false
+      },
+      {
+        "component": "portfolio",
+        "label": "Portfolio Fit",
+        "score": 8.83,
+        "max_points": 10.0,
+        "rationale": "Closest holding PulseGrid Health is adjacent. Adds technology diversification; other dimensions already represented.",
+        "evidence": [
+          "5 of 5 holdings relate to this company; closest is PulseGrid Health (adjacent).",
+          "Adjacent holdings only; no product-level competition identified."
+        ],
+        "neutral_award": false
+      }
+    ],
+    "constraint_findings": [],
+    "alignment": [
+      {
+        "dimension": "Sector",
+        "headline": "Healthcare sits inside the target sectors",
+        "detail": "Healthcare is a direct match for the mandate sector Healthcare. Subsector alignment 67%, thematic keyword overlap 69%."
+      },
+      {
+        "dimension": "Stage",
+        "headline": "Seed matches the mandate stage",
+        "detail": "Seed is an exact match for the mandate (Seed, Series A)."
+      },
+      {
+        "dimension": "Check Size",
+        "headline": "$1.25M check fits the $4.50M round",
+        "detail": "A $1.25M check sits comfortably inside a $4.50M round with $2.90M remaining."
+      },
+      {
+        "dimension": "Geography",
+        "headline": "Austin, TX falls inside the mandate geography",
+        "detail": "Mandate geographies: United States, Canada. HQ alignment 100%, target-market alignment 100%."
+      },
+      {
+        "dimension": "Return Potential",
+        "headline": "Exit evidence supports the 10.0x return requirement",
+        "detail": "A 10x target on a $22.50M entry requires an exit of roughly $409.09M; available evidence supports $1.05B."
+      }
+    ],
+    "misalignment": [],
+    "confidence_breakdown": {
+      "investor_mandate": 1.0,
+      "startup_core": 1.0,
+      "financial_metrics": 1.0,
+      "portfolio_data": 1.0,
+      "investment_terms": 1.0,
+      "overall": 100.0,
+      "notes": []
+    },
+    "data_gaps": []
+  },
+  "provenance": {
+    "startup_fields": {
+      "company_name": {
+        "value": "Stratus Clinical, Inc.",
+        "source": "Investor data room + founder questionnaire (manual entry)",
+        "provenance": "Provided",
+        "confidence": 1.0
+      },
+      "website": {
+        "value": "https://stratusclinical.com",
+        "source": "Investor data room + founder questionnaire (manual entry)",
+        "provenance": "Provided",
+        "confidence": 1.0
+      },
+      "headquarters": {
+        "value": "Austin, TX",
+        "source": "Investor data room + founder questionnaire (manual entry)",
+        "provenance": "Provided",
+        "confidence": 1.0
+      },
+      "sector": {
+        "value": "Healthcare",
+        "source": "Investor data room + founder questionnaire (manual entry)",
+        "provenance": "Provided",
+        "confidence": 1.0
+      },
+      "subsector": {
+        "value": "Clinical decision support",
+        "source": "Investor data room + founder questionnaire (manual entry)",
+        "provenance": "Provided",
+        "confidence": 1.0
+      },
+      "stage": {
+        "value": "Seed",
+        "source": "Investor data room + founder questionnaire (manual entry)",
+        "provenance": "Provided",
+        "confidence": 1.0
+      },
+      "business_model": {
+        "value": "B2B SaaS sold to hospital systems on annual per-bed subscriptions",
+        "source": "Investor data room + founder questionnaire (manual entry)",
+        "provenance": "Provided",
+        "confidence": 1.0
+      },
+      "founding_year": {
+        "value": 2022,
+        "source": "Investor data room + founder questionnaire (manual entry)",
+        "provenance": "Provided",
+        "confidence": 1.0
+      },
+      "description": {
+        "value": "Predictive analytics that detects sepsis deterioration in ICU patients six hours earlier than standard scoring, delivered inside the existing EHR workflow.",
+        "source": "Investor data room + founder questionnaire (manual entry)",
+        "provenance": "Provided",
+        "confidence": 1.0
+      },
+      "raise_amount": {
+        "value": 4500000,
+        "source": "Investor data room + founder questionnaire (manual entry)",
+        "provenance": "Provided",
+        "confidence": 1.0
+      },
+      "amount_committed": {
+        "value": 1600000,
+        "source": "Investor data room + founder questionnaire (manual entry)",
+        "provenance": "Provided",
+        "confidence": 1.0
+      },
+      "valuation": {
+        "value": 18000000,
+        "source": "Investor data room + founder questionnaire (manual entry)",
+        "provenance": "Provided",
+        "confidence": 1.0
+      },
+      "security_type": {
+        "value": "Series Seed Preferred",
+        "source": "Investor data room + founder questionnaire (manual entry)",
+        "provenance": "Provided",
+        "confidence": 1.0
+      },
+      "minimum_investment": {
+        "value": 250000,
+        "source": "Investor data room + founder questionnaire (manual entry)",
+        "provenance": "Provided",
+        "confidence": 1.0
+      },
+      "revenue": {
+        "value": 1400000,
+        "source": "Investor data room + founder questionnaire (manual entry)",
+        "provenance": "Provided",
+        "confidence": 1.0
+      },
+      "arr": {
+        "value": 1400000,
+        "source": "Investor data room + founder questionnaire (manual entry)",
+        "provenance": "Provided",
+        "confidence": 1.0
+      },
+      "customer_count": {
+        "value": 11,
+        "source": "Investor data room + founder questionnaire (manual entry)",
+        "provenance": "Provided",
+        "confidence": 1.0
+      },
+      "tam": {
+        "value": 9200000000,
+        "source": "Investor data room + founder questionnaire (manual entry)",
+        "provenance": "Provided",
+        "confidence": 1.0
+      },
+      "sam": {
+        "value": 2400000000,
+        "source": "Investor data room + founder questionnaire (manual entry)",
+        "provenance": "Provided",
+        "confidence": 1.0
+      },
+      "som": {
+        "value": 410000000,
+        "source": "Investor data room + founder questionnaire (manual entry)",
+        "provenance": "Provided",
+        "confidence": 1.0
+      },
+      "regulatory_status": {
+        "value": "FDA Breakthrough Device Designation granted; De Novo submission planned for Q3 2027",
+        "source": "Investor data room + founder questionnaire (manual entry)",
+        "provenance": "Provided",
+        "confidence": 1.0
+      },
+      "patents": {
+        "value": "2 issued patents, 3 pending",
+        "source": "Investor data room + founder questionnaire (manual entry)",
+        "provenance": "Provided",
+        "confidence": 1.0
+      },
+      "_source_file": null,
+      "_slide_count": 0
+    },
+    "mandate_snapshot": {
+      "stages": [
+        "Seed",
+        "Series A"
+      ],
+      "sectors": [
+        "Healthcare",
+        "Medical Devices / Diagnostics",
+        "Artificial Intelligence"
+      ],
+      "subsectors": [
+        "clinical decision support",
+        "remote patient monitoring",
+        "diagnostics",
+        "cardiology"
+      ],
+      "geographies": [
+        "United States",
+        "Canada"
+      ],
+      "check_min": 500000.0,
+      "check_max": 2500000.0,
+      "check_typical": 1250000.0,
+      "target_ownership": 6.0,
+      "will_lead": true,
+      "follow_on_capacity": true,
+      "business_models": [
+        "B2B SaaS",
+        "B2B"
+      ],
+      "minimum_traction": "At least three paying health-system customers or a completed pivotal study",
+      "minimum_revenue": 250000.0,
+      "target_multiple": 10.0,
+      "target_irr": 30.0,
+      "horizon_years": 7.0,
+      "risk_tolerance": "High",
+      "strategic_interests": [
+        "clinical AI",
+        "FDA cleared software",
+        "sensor hardware",
+        "predictive analytics",
+        "value-based care",
+        "hospital cost reduction",
+        "chronic disease",
+        "reduce readmissions",
+        "integrated delivery networks",
+        "group purchasing organizations",
+        "health system pilots",
+        "Texas",
+        "Southeast United States",
+        "issued patents",
+        "proprietary clinical datasets",
+        "EHR integration",
+        "expanding access to specialist care"
+      ],
+      "exclusions": [
+        "Sectors: Web3 / Digital Assets, gambling, tobacco, cannabis",
+        "Geographies: China, Russia",
+        "Stages: Pre-IPO, Growth",
+        "Models: Services",
+        "Regulatory: direct-to-consumer controlled substances",
+        "ESG: fossil fuel extraction",
+        "Competitive: automated ECG interpretation"
+      ],
+      "constraint_levels": {
+        "stage": "Requirement",
+        "sector": "Strong preference",
+        "geography": "Requirement",
+        "check_size": "Requirement",
+        "business_model": "Preference",
+        "revenue": "Preference",
+        "ownership": "Strong preference"
+      }
+    },
+    "engine_version": "1.0.0",
+    "source_file": null
+  },
+  "consent": {
+    "data_source": "Investor completed the TEN Capital mandate form at the 2026 Austin summit",
+    "consent_status": "Explicit",
+    "consent_timestamp": "2026-03-14T15:22:00Z",
+    "permission_store_profile": true,
+    "permission_use_for_matching": true,
+    "permission_to_contact": true,
+    "notes": "Consent captured in writing; renewal due March 2027."
+  }
+}

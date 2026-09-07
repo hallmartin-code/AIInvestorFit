@@ -1,0 +1,19 @@
+{
+  "name": "TEN Capital Investment Thesis Matcher",
+  "short_name": "TEN Capital",
+  "description": "Score how well a startup matches an investor's stated investment thesis.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0B1526",
+  "theme_color": "#0B1526",
+  "icons": [
+    { "src": "/app/static/favicon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/app/static/favicon-512.png", "sizes": "512x512", "type": "image/png" },
+    {
+      "src": "/app/static/favicon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

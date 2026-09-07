@@ -1,0 +1,35 @@
+# TEN Capital Investment Thesis Matcher
+# Python 3.11+
+
+# --- Claude API ---
+# Pinned to the 0.x major that this build was tested against. anthropic 1.x is
+# a breaking release (httpx2, awaited async raw responses); moving to it is a
+# deliberate upgrade, not something a Railway rebuild should do on its own.
+anthropic>=0.116,<1.0    # Messages API, structured outputs, adaptive thinking
+
+# --- core models and configuration ---
+pydantic>=2.6,<3.0
+python-dotenv>=1.0
+PyYAML>=6.0
+
+# --- deck ingestion ---
+PyMuPDF>=1.24            # primary PDF text extraction (imported as pymupdf/fitz)
+pdfplumber>=0.11         # fallback PDF extraction
+python-pptx>=1.0         # PowerPoint (.pptx) extraction
+python-docx>=1.1         # Word (.docx) extraction
+Pillow>=10.0             # image handling for embedded deck assets and the PDF logo
+
+# --- email notifications ---
+requests>=2.31            # Resend REST API transport
+
+# --- reporting ---
+reportlab>=4.0           # one-page PDF generation
+
+# --- user interface ---
+# Pinned: ui/theme.py styles Streamlit through its internal data-testid
+# attributes, which are not a public API and can move between minor releases.
+streamlit>=1.58,<2.0
+pandas>=2.0              # tables in the Streamlit UI
+
+# --- testing ---
+pytest>=8.0

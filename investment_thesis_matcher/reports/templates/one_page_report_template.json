@@ -1,0 +1,552 @@
+{
+  "template_id": "ten_capital_one_page_thesis_match",
+  "template_version": "1.0",
+  "description": "Canonical structure of the one-page Investment Thesis Match report. Defines every section, field, placeholder, data binding and length limit. Contains no company-, investor- or deal-specific content.",
+  "document_title": "INVESTMENT THESIS MATCH",
+
+  "page": {
+    "size": "US Letter",
+    "width_pt": 612,
+    "height_pt": 792,
+    "pages": 1,
+    "orientation": "portrait",
+    "margins_pt": { "left": 36, "right": 36, "top": 34, "bottom": 28 },
+    "columns": {
+      "count": 2,
+      "left_width_ratio": 0.545,
+      "gap_pt": 16,
+      "note": "The recommended-action block and the footer span the full width beneath both columns."
+    },
+    "fonts": {
+      "base": "Helvetica",
+      "bold": "Helvetica-Bold",
+      "oblique": "Helvetica-Oblique",
+      "title_pt": 17.0,
+      "section_heading_pt": 8.6,
+      "body_pt": 8.0,
+      "small_pt": 6.6
+    },
+    "source_of_truth": "investment_thesis_matcher.config.PDFLayout / BrandColors"
+  },
+
+  "rules": [
+    "The document must render on exactly one page with no clipping or overflow.",
+    "Every block has a fixed vertical budget; text is measured and truncated to fit.",
+    "A field with no available data renders its 'empty_text', never a fabricated value.",
+    "Scores are always shown as awarded/available, never as a bare number.",
+    "A component scored neutrally for lack of data is marked with an asterisk and explained in the scorecard footnote.",
+    "Constraint status is rendered independently of the fit score and always visible.",
+    "The confidential footer statement is mandatory and must not be altered or removed."
+  ],
+
+  "placeholder_syntax": {
+    "pattern": "{{FIELD_NAME}}",
+    "repeating_pattern": "{{FIELD_NAME_N}}",
+    "note": "Placeholders are replaced at render time from the bound MatchResult attribute named in each field's 'source'."
+  },
+
+  "sections": [
+    {
+      "id": "header",
+      "order": 1,
+      "region": "full_width",
+      "heading": null,
+      "fields": [
+        {
+          "key": "document_title",
+          "label": "Document title",
+          "type": "static_text",
+          "value": "INVESTMENT THESIS MATCH",
+          "source": null,
+          "style": "title",
+          "required": true
+        },
+        {
+          "key": "analysis_date",
+          "label": "Date analyzed",
+          "type": "date",
+          "placeholder": "Analyzed {{DD MON YYYY}}",
+          "source": "match.analyzed_at",
+          "format": "Analyzed %d %b %Y",
+          "align": "right",
+          "required": true
+        },
+        {
+          "key": "investor_name",
+          "label": "Investor name",
+          "type": "text",
+          "placeholder": "{{INVESTOR_NAME}}",
+          "source": "match.investor_name",
+          "prefix": "INVESTOR",
+          "max_chars": 60,
+          "required": true
+        },
+        {
+          "key": "investor_firm",
+          "label": "Investor firm",
+          "type": "text",
+          "placeholder": "{{INVESTOR_FIRM}}",
+          "source": "match.investor_firm",
+          "separator": " · ",
+          "max_chars": 60,
+          "required": false,
+          "empty_text": "(individual investor)"
+        },
+        {
+          "key": "startup_name",
+          "label": "Startup name",
+          "type": "text",
+          "placeholder": "{{STARTUP_NAME}}",
+          "source": "match.startup_name",
+          "prefix": "STARTUP",
+          "align": "right",
+          "max_chars": 50,
+          "required": true
+        },
+        {
+          "key": "mandate_summary",
+          "label": "Mandate summary line",
+          "type": "composed_text",
+          "placeholder": "MANDATE   {{STAGES}} · {{SECTORS}} · {{GEOGRAPHIES}} · {{CHECK_MIN}}-{{CHECK_MAX}} · {{OWNERSHIP}} · {{MULTIPLE}}/{{HORIZON}}",
+          "source": "match.mandate_snapshot",
+          "components": [
+            { "key": "stages", "source": "mandate.stages", "max_items": 3, "join": " / " },
+            { "key": "sectors", "source": "mandate.sectors", "max_items": 3, "join": " / " },
+            { "key": "geographies", "source": "mandate.geographies", "max_items": 2, "join": " / " },
+            { "key": "check_range", "source": "mandate.check_min, mandate.check_max", "format": "money_range" },
+            { "key": "target_ownership", "source": "mandate.target_ownership", "format": "percent" },
+            { "key": "return_target", "source": "mandate.target_multiple, mandate.horizon_years", "format": "{multiple}x / {years}yr" }
+          ],
+          "max_lines": 1,
+          "required": false,
+          "empty_text": "MANDATE   Not recorded"
+        }
+      ]
+    },
+
+    {
+      "id": "match_summary",
+      "order": 2,
+      "region": "full_width",
+      "heading": null,
+      "layout": "four_tiles",
+      "fields": [
+        {
+          "key": "thesis_fit_score",
+          "label": "THESIS FIT SCORE",
+          "type": "score",
+          "placeholder": "{{FIT_SCORE}} / {{MAX_SCORE}}",
+          "source": "match.overall_score, match.max_score",
+          "range": [0, 100],
+          "colour_rule": "green >= 75% of max, amber >= 50%, red below",
+          "required": true
+        },
+        {
+          "key": "constraint_status",
+          "label": "CONSTRAINT STATUS",
+          "type": "enum",
+          "placeholder": "{{PASS | REVIEW | FAIL}}",
+          "source": "match.constraint_status",
+          "allowed_values": ["PASS", "REVIEW", "FAIL"],
+          "colour_rule": "PASS green, REVIEW amber, FAIL red",
+          "required": true
+        },
+        {
+          "key": "recommendation",
+          "label": "RECOMMENDATION",
+          "type": "enum",
+          "placeholder": "{{RECOMMENDATION}}",
+          "source": "match.recommendation.short_label",
+          "allowed_values": [
+            "HIGH PRIORITY",
+            "INTRODUCE",
+            "REVIEW",
+            "MONITOR",
+            "DO NOT INTRODUCE"
+          ],
+          "required": true
+        },
+        {
+          "key": "analysis_confidence",
+          "label": "ANALYSIS CONFIDENCE",
+          "type": "percent",
+          "placeholder": "{{CONFIDENCE}}%",
+          "source": "match.confidence",
+          "range": [0, 100],
+          "note": "Measures input completeness, never company quality.",
+          "required": true
+        }
+      ]
+    },
+
+    {
+      "id": "scorecard",
+      "order": 3,
+      "region": "left_column",
+      "heading": "SCORECARD",
+      "layout": "labelled_bar_rows",
+      "row_template": {
+        "label": "{{COMPONENT_LABEL}}",
+        "bar": "proportional to awarded/available",
+        "value": "{{AWARDED}} / {{AVAILABLE}}",
+        "neutral_marker": "*"
+      },
+      "rows": [
+        { "key": "stage", "label": "Stage", "available_points": 15, "source": "match.component('stage')" },
+        { "key": "sector", "label": "Sector", "available_points": 20, "source": "match.component('sector')" },
+        { "key": "geography", "label": "Geography", "available_points": 10, "source": "match.component('geography')" },
+        { "key": "check_size", "label": "Check Size", "available_points": 15, "source": "match.component('check_size')" },
+        { "key": "ownership", "label": "Ownership", "available_points": 10, "source": "match.component('ownership')" },
+        { "key": "return_potential", "label": "Return Potential", "available_points": 10, "source": "match.component('return_potential')" },
+        { "key": "strategic", "label": "Strategic Alignment", "available_points": 10, "source": "match.component('strategic')" },
+        { "key": "portfolio", "label": "Portfolio Fit", "available_points": 10, "source": "match.component('portfolio')" }
+      ],
+      "total_row": {
+        "label": "TOTAL",
+        "placeholder": "{{FIT_SCORE}} / {{MAX_SCORE}}",
+        "source": "match.overall_score, match.max_score"
+      },
+      "footnote": {
+        "condition": "any component scored neutrally",
+        "text": "* scored neutrally - data unavailable; reflected in confidence, not score"
+      },
+      "note": "Available points are configurable in ScoringWeights; the row set follows whatever components the engine produces."
+    },
+
+    {
+      "id": "why_it_fits",
+      "order": 4,
+      "region": "left_column",
+      "heading": "WHY IT FITS",
+      "layout": "bullets",
+      "max_items": 3,
+      "item_template": {
+        "headline": {
+          "placeholder": "{{ALIGNMENT_HEADLINE_N}}",
+          "source": "match.alignment[n].headline",
+          "style": "bold",
+          "max_lines": 1
+        },
+        "detail": {
+          "placeholder": "{{ALIGNMENT_DETAIL_N}}",
+          "source": "match.alignment[n].detail",
+          "style": "muted",
+          "max_lines": 2,
+          "content_rule": "first sentence of the component rationale"
+        }
+      },
+      "ordering": "descending by alignment weight",
+      "empty_text": "No dimension scored strongly enough to list as a reason to invest."
+    },
+
+    {
+      "id": "key_concerns",
+      "order": 5,
+      "region": "left_column",
+      "heading": "KEY CONCERNS",
+      "layout": "bullets",
+      "max_items": 3,
+      "item_template": {
+        "severity_prefix": {
+          "placeholder": "[{{SEVERITY}}]",
+          "source": "match.misalignment[n].severity",
+          "allowed_values": ["Minor mismatch", "Material mismatch", "Thesis violation"],
+          "render_rule": "omitted for 'Minor mismatch'"
+        },
+        "headline": {
+          "placeholder": "{{CONCERN_HEADLINE_N}}",
+          "source": "match.misalignment[n].headline",
+          "style": "bold",
+          "max_lines": 1
+        },
+        "detail": {
+          "placeholder": "{{CONCERN_DETAIL_N}}",
+          "source": "match.misalignment[n].detail",
+          "style": "muted",
+          "max_lines": 2
+        }
+      },
+      "ordering": "Thesis violation, then Material mismatch, then Minor mismatch",
+      "empty_text": "No material misalignment identified against the recorded mandate."
+    },
+
+    {
+      "id": "opportunity_snapshot",
+      "order": 6,
+      "region": "right_column",
+      "heading": "OPPORTUNITY SNAPSHOT",
+      "layout": "labelled_rows",
+      "max_lines_per_row": 1,
+      "fields": [
+        {
+          "key": "stage",
+          "label": "Stage",
+          "placeholder": "{{STAGE}}",
+          "source": "startup.stage",
+          "empty_text": "Not stated"
+        },
+        {
+          "key": "sector",
+          "label": "Sector",
+          "placeholder": "{{SECTOR}}",
+          "source": "startup.sector",
+          "empty_text": "Not classified"
+        },
+        {
+          "key": "location",
+          "label": "Location",
+          "placeholder": "{{HEADQUARTERS}}",
+          "source": "startup.headquarters",
+          "empty_text": "Not stated"
+        },
+        {
+          "key": "round",
+          "label": "Round",
+          "placeholder": "{{RAISE_AMOUNT}} · {{AMOUNT_COMMITTED}} committed",
+          "source": "startup.raise_amount, startup.amount_committed",
+          "format": "money",
+          "empty_text": "Not stated"
+        },
+        {
+          "key": "terms",
+          "label": "Terms",
+          "placeholder": "{{VALUATION}} · {{SECURITY_TYPE}}",
+          "source": "startup.valuation, startup.security_type",
+          "format": "money",
+          "empty_text": "Not stated"
+        },
+        {
+          "key": "traction",
+          "label": "Traction",
+          "placeholder": "{{REVENUE_OR_ARR}} · {{CUSTOMER_COUNT}} customers",
+          "source": "startup.revenue | startup.arr, startup.customer_count",
+          "format": "money",
+          "empty_text": "No revenue stated"
+        }
+      ]
+    },
+
+    {
+      "id": "portfolio_impact",
+      "order": 7,
+      "region": "right_column",
+      "heading": "PORTFOLIO IMPACT",
+      "layout": "labelled_rows",
+      "max_lines_per_row": 2,
+      "fields": [
+        {
+          "key": "overlap",
+          "label": "Overlap",
+          "placeholder": "{{OVERLAP_TYPE}} with {{PORTFOLIO_COMPANY}} ({{SHARED_DIMENSIONS}})",
+          "source": "match.portfolio_analysis.overlaps[0]",
+          "allowed_values_for": {
+            "OVERLAP_TYPE": [
+              "Competitive",
+              "Potential conflict",
+              "Adjacent",
+              "Complementary",
+              "Neutral"
+            ],
+            "SHARED_DIMENSIONS": [
+              "sector",
+              "adjacent sector",
+              "technology/product",
+              "customer",
+              "geography",
+              "business model"
+            ]
+          },
+          "ordering": "most pressing overlap first",
+          "empty_text": "No overlapping holdings."
+        },
+        {
+          "key": "diversification",
+          "label": "Diversification",
+          "placeholder": "{{DIVERSIFICATION_SUMMARY}}",
+          "source": "match.portfolio_analysis.diversification.summary",
+          "dimensions_assessed": [
+            "sector",
+            "geography",
+            "stage",
+            "business model",
+            "technology"
+          ],
+          "risk_effect_values": ["Diversifies", "Neutral", "Concentrates", "Unknown"],
+          "empty_text": "Not assessed."
+        },
+        {
+          "key": "conflict_risk",
+          "label": "Conflict risk",
+          "placeholder": "{{CONFLICT_RISK}} - {{CONFLICT_RATIONALE}}",
+          "source": "match.portfolio_analysis.conflict_risk, match.portfolio_analysis.conflict_rationale",
+          "allowed_values_for": { "CONFLICT_RISK": ["None", "Low", "Moderate", "High"] }
+        }
+      ],
+      "empty_section_text": "No portfolio was supplied, so overlap, diversification and conflict risk could not be assessed."
+    },
+
+    {
+      "id": "likely_investor_objections",
+      "order": 8,
+      "region": "right_column",
+      "heading": "LIKELY INVESTOR OBJECTIONS",
+      "layout": "bullets",
+      "max_items": 3,
+      "item_template": {
+        "title": {
+          "placeholder": "{{OBJECTION_TITLE_N}}",
+          "source": "match.objections[n].title",
+          "style": "bold",
+          "max_lines": 1
+        },
+        "rationale": {
+          "placeholder": "{{OBJECTION_RATIONALE_N}}",
+          "source": "match.objections[n].rationale",
+          "style": "muted",
+          "max_lines": 2
+        },
+        "tied_to": {
+          "source": "match.objections[n].tied_to",
+          "rendered_in_pdf": false,
+          "note": "Carried in the JSON record and the UI; every objection must name the investor preference it derives from."
+        }
+      },
+      "ordering": "descending by objection priority; mandate violations always first",
+      "empty_text": "No material objection identified."
+    },
+
+    {
+      "id": "diligence_priorities",
+      "order": 9,
+      "region": "right_column",
+      "heading": "DILIGENCE PRIORITIES",
+      "layout": "bullets",
+      "max_items": 3,
+      "item_template": {
+        "category": {
+          "placeholder": "{{DILIGENCE_CATEGORY_N}}",
+          "source": "match.diligence[n].category",
+          "style": "bold",
+          "max_lines": 1,
+          "example_values": [
+            "Mandate constraint",
+            "Revenue quality",
+            "Customer validation",
+            "Technical validation",
+            "Regulatory path",
+            "Unit economics",
+            "Market size",
+            "Competitive moat",
+            "IP ownership",
+            "Capital requirements",
+            "Exit potential",
+            "Founder-market fit",
+            "Deal terms"
+          ]
+        },
+        "question": {
+          "placeholder": "{{DILIGENCE_QUESTION_N}}",
+          "source": "match.diligence[n].question",
+          "style": "muted",
+          "max_lines": 2
+        },
+        "why_it_matters": {
+          "source": "match.diligence[n].why_it_matters",
+          "rendered_in_pdf": false,
+          "note": "Carried in the JSON record and the UI."
+        }
+      },
+      "ordering": "descending by diligence priority",
+      "empty_text": "No outstanding diligence items identified."
+    },
+
+    {
+      "id": "recommended_next_action",
+      "order": 10,
+      "region": "full_width",
+      "heading": "RECOMMENDED NEXT ACTION",
+      "layout": "headline_plus_paragraph",
+      "fields": [
+        {
+          "key": "action",
+          "label": "Recommended action",
+          "type": "enum",
+          "placeholder": "{{RECOMMENDED_ACTION}}",
+          "source": "match.recommendation",
+          "allowed_values": [
+            "HIGH PRIORITY INTRODUCTION",
+            "INTRODUCE",
+            "REVIEW FURTHER",
+            "MONITOR",
+            "DO NOT INTRODUCE"
+          ],
+          "style": "bold, coloured by action",
+          "required": true
+        },
+        {
+          "key": "rationale",
+          "label": "Rationale",
+          "type": "paragraph",
+          "placeholder": "{{RECOMMENDATION_RATIONALE}}",
+          "source": "match.recommendation_rationale",
+          "max_lines": 4,
+          "content_rule": "One short paragraph. States why this action, and what would change it. Notes explicitly when a hard constraint capped the score.",
+          "required": true
+        },
+        {
+          "key": "data_gaps",
+          "label": "Data gaps affecting confidence",
+          "type": "list_inline",
+          "placeholder": "Data gaps affecting confidence: {{GAP_1}}, {{GAP_2}}, {{GAP_3}}...",
+          "source": "match.data_gaps",
+          "max_items": 6,
+          "max_lines": 1,
+          "style": "oblique, muted",
+          "required": false,
+          "empty_text": null
+        }
+      ]
+    },
+
+    {
+      "id": "footer",
+      "order": 11,
+      "region": "full_width",
+      "heading": null,
+      "fields": [
+        {
+          "key": "audit_meta",
+          "label": "Audit metadata",
+          "type": "composed_text",
+          "placeholder": "Engine v{{ENGINE_VERSION}} · Consent: {{CONSENT_STATUS}}",
+          "source": "match.engine_version, match.consent_status",
+          "allowed_values_for": {
+            "CONSENT_STATUS": ["Explicit", "Implied", "Unknown", "Declined"]
+          },
+          "align": "left",
+          "required": true
+        },
+        {
+          "key": "confidentiality_statement",
+          "label": "Confidentiality statement",
+          "type": "static_text",
+          "value": "TEN Capital — Confidential — For Authorized Recipients Only",
+          "source": "config.pdf_footer",
+          "align": "center",
+          "required": true,
+          "immutable": true
+        },
+        {
+          "key": "logo",
+          "label": "TEN Capital logo",
+          "type": "image",
+          "source": "config.logo_path",
+          "align": "right",
+          "width_pt": 48,
+          "height_pt": 18,
+          "required": false
+        }
+      ]
+    }
+  ]
+}

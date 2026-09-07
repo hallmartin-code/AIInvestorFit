@@ -1,0 +1,83 @@
+{
+  "profile_id": "helix-health-systems-cvc",
+  "identity": {
+    "name": "Ravi Menon",
+    "firm": "Helix Health Systems Ventures",
+    "investor_type": "Corporate VC",
+    "website": "https://ventures.helixhealth.com",
+    "email": "ravi.menon@helixhealth.com",
+    "location": "Chicago, IL"
+  },
+  "mandate": {
+    "stages": ["Series A", "Series B"],
+    "sectors": ["Healthcare", "Software / SaaS"],
+    "subsectors": ["hospital operations", "clinical decision support", "revenue cycle"],
+    "geographies": ["North America"],
+    "check_min": 2000000,
+    "check_max": 8000000,
+    "check_typical": 4000000,
+    "target_ownership_pct": 10.0,
+    "will_lead": false,
+    "follow_on_capacity": true,
+    "business_models": ["B2B SaaS"],
+    "minimum_traction": "Deployed in at least five health systems",
+    "minimum_revenue": 2000000,
+    "constraint_levels": {
+      "stage": "Strong preference",
+      "sector": "Requirement",
+      "geography": "Requirement",
+      "check_size": "Strong preference",
+      "revenue": "Requirement"
+    }
+  },
+  "return_profile": {
+    "target_multiple": 5.0,
+    "investment_horizon_years": 6.0,
+    "exit_expectations": "Strategic acquisition, including by the parent health system",
+    "preferred_exit_paths": ["Strategic acquisition"],
+    "risk_tolerance": "Moderate"
+  },
+  "strategic_interests": {
+    "technology_themes": ["clinical decision support", "workflow automation"],
+    "market_themes": ["hospital cost reduction", "length of stay"],
+    "corporate_priorities": ["deploy inside the parent health system", "reduce readmissions"],
+    "distribution_opportunities": ["parent system's 42 hospitals"],
+    "platform_opportunities": ["EHR integration"]
+  },
+  "exclusions": {
+    "excluded_sectors": ["Web3 / Digital Assets", "cannabis"],
+    "excluded_geographies": ["China"],
+    "excluded_business_models": ["B2C"],
+    "competitive_conflicts": []
+  },
+  "portfolio": [
+    {
+      "company": "Lumen Rev",
+      "sector": "Healthcare",
+      "subsector": "revenue cycle automation",
+      "geography": "Chicago, IL",
+      "stage": "Series B",
+      "business_model": "B2B SaaS",
+      "status": "Active",
+      "description": "Automates prior authorisation and claims denials for hospital revenue cycle teams."
+    },
+    {
+      "company": "Wayfare Staffing",
+      "sector": "HR / Future of Work",
+      "subsector": "clinical staffing",
+      "geography": "Dallas, TX",
+      "stage": "Series A",
+      "business_model": "Marketplace",
+      "status": "Active",
+      "description": "Marketplace matching travel nurses to hospital shift demand."
+    }
+  ],
+  "consent": {
+    "data_source": "Corporate venture team mandate document shared with TEN Capital",
+    "consent_status": "Implied",
+    "permission_store_profile": true,
+    "permission_use_for_matching": true,
+    "permission_to_contact": null,
+    "notes": "Mandate shared for matching purposes; explicit contact consent not yet captured."
+  }
+}

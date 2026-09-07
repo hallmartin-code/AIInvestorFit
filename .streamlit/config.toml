@@ -1,0 +1,37 @@
+# Streamlit runtime configuration.
+# Port and address are passed on the command line by Railway (see railway.json)
+# so this file only carries settings that are the same everywhere.
+
+[server]
+headless = true
+# Pitch decks are the largest thing anyone uploads; keep this in step with
+# ITM_MAX_UPLOAD_MB, which the app validates against.
+maxUploadSize = 40
+maxMessageSize = 60
+fileWatcherType = "none"
+# Serves ./static over /app/static/... so the favicon, apple-touch icon and
+# web manifest can be linked from the page head.
+enableStaticServing = true
+
+[browser]
+gatherUsageStats = false
+
+[client]
+# Analysts should see what went wrong, not a blank page.
+showErrorDetails = true
+toolbarMode = "minimal"
+
+# TEN Capital brand palette. These are the base colours Streamlit paints before
+# the design system in ui/theme.py loads, so the first frame is already on-brand
+# rather than flashing white. Keep them in step with theme.TOKENS.
+[theme]
+base = "dark"
+primaryColor = "#EE5A4E"          # coral - primary actions
+backgroundColor = "#0B1526"       # navy-950 - app ground
+secondaryBackgroundColor = "#16283F"  # navy-800 - cards, inputs, sidebar
+textColor = "#F3F6FA"             # ink-100
+linkColor = "#35BEBB"             # teal
+font = "sans serif"
+
+[logger]
+level = "info"
