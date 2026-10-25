@@ -978,7 +978,7 @@ def render() -> None:
                 "rule parser, with lower field coverage."
             )
         else:
-            st.caption(f"Key `{env_settings.key_fingerprint}` · `{env_settings.model}`")
+            st.caption(f"Model `{env_settings.model}`")
             st.checkbox(
                 "Use Claude",
                 value=env_settings.enabled,
@@ -1022,7 +1022,7 @@ def render() -> None:
                 "No RESEND_API_KEY. Analyses will run but nothing will be emailed."
             )
         else:
-            st.caption(f"Key `{email_env.key_fingerprint}` · from `{email_env.sender}`")
+            st.caption(f"From `{email_env.sender}`")
             st.checkbox(
                 "Email results automatically",
                 value=email_env.enabled,
