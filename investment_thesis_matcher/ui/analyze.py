@@ -234,7 +234,7 @@ def render() -> None:
         return
 
     with theme.card(
-        "Deck Analyzer",
+        "Investor Fit",
         'Pitch Deck<span class="arrow">&rarr;</span>'
         '<span class="to">Investor One&#8209;Pager</span>',
         "Upload a pitch deck or executive summary and get a polished single-page "

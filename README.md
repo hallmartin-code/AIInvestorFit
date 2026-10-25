@@ -126,7 +126,7 @@ get the PDF.
 
 ```
 ┌──────────────────────────────────────┐
-│  ● DECK ANALYZER                     │
+│  ● INVESTOR FIT                      │
 │  Pitch Deck → Investor One-Pager     │
 │                                      │
 │  MATCH AGAINST                       │
