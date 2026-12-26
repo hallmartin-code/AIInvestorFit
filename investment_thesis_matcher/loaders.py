@@ -32,6 +32,22 @@ logger = logging.getLogger(__name__)
 EXAMPLES_DIR = PACKAGE_ROOT / "examples"
 EXAMPLE_INVESTOR = EXAMPLES_DIR / "investor_profile.json"
 EXAMPLE_INVESTOR_CORPORATE = EXAMPLES_DIR / "investor_profile_corporate.json"
+EXAMPLE_INVESTOR_AGTECH = EXAMPLES_DIR / "investor_profile_agtech.json"
+EXAMPLE_INVESTOR_FINTECH = EXAMPLES_DIR / "investor_profile_fintech.json"
+EXAMPLE_INVESTOR_CLIMATE = EXAMPLES_DIR / "investor_profile_climate.json"
+EXAMPLE_INVESTOR_ENTERPRISE_AI = EXAMPLES_DIR / "investor_profile_enterprise_ai.json"
+
+# Fictional example mandates across sectors, keyed by the label the UI shows.
+EXAMPLE_MANDATES: Dict[str, Path] = {
+    "Meridian Health Ventures — health tech (example)": EXAMPLE_INVESTOR,
+    "Helix Health Systems Ventures — health systems CVC (example)": EXAMPLE_INVESTOR_CORPORATE,
+    "Furrowline AgriFood Ventures — agtech & food (example)": EXAMPLE_INVESTOR_AGTECH,
+    "Ledgerpoint Capital — fintech (example)": EXAMPLE_INVESTOR_FINTECH,
+    "Northwind Transition Fund — climate & energy (example)": EXAMPLE_INVESTOR_CLIMATE,
+    "Keystone Software Partners — enterprise software & AI (example)": (
+        EXAMPLE_INVESTOR_ENTERPRISE_AI
+    ),
+}
 EXAMPLE_STARTUP = EXAMPLES_DIR / "startup_profile.json"
 EXAMPLE_BATCH = EXAMPLES_DIR / "startups_batch.json"
 
@@ -172,6 +188,38 @@ def load_investor_csv(path: str | Path) -> List[InvestorProfile]:
     return profiles
 
 
+def load_investor_upload(filename: str, data: bytes) -> InvestorProfile:
+    """Read one investor mandate from an uploaded file.
+
+    Accepts the nested JSON profile the console exports, a flat JSON object with
+    the same column names as the CSV, or a CSV whose first data row is the
+    mandate. Raises ``ValueError`` with a readable message on anything else.
+    """
+    suffix = Path(filename).suffix.lower()
+    text = data.decode("utf-8-sig")
+    if suffix == ".json":
+        try:
+            payload = json.loads(text)
+        except json.JSONDecodeError as exc:
+            raise ValueError(f"That file is not valid JSON ({exc.msg}, line {exc.lineno}).")
+        if isinstance(payload, list):
+            if not payload:
+                raise ValueError("The JSON list is empty.")
+            payload = payload[0]
+        if not isinstance(payload, Mapping):
+            raise ValueError("The JSON must be an object describing one investor.")
+        if any(key in payload for key in ("identity", "mandate", "return_profile")):
+            return InvestorProfile.from_dict(dict(payload))
+        return investor_from_flat(payload)
+    if suffix == ".csv":
+        rows = list(csv.DictReader(text.splitlines()))
+        if not rows:
+            raise ValueError("The CSV has a header but no investor row.")
+        cleaned = {k: v for k, v in rows[0].items() if k and v not in (None, "")}
+        return investor_from_flat(cleaned)
+    raise ValueError("Upload the mandate as .json or .csv.")
+
+
 def load_portfolio_csv(path: str | Path) -> List[PortfolioCompany]:
     """Load portfolio companies from a CSV.
 
@@ -254,8 +302,14 @@ __all__ = [
     "EXAMPLES_DIR",
     "EXAMPLE_BATCH",
     "EXAMPLE_INVESTOR",
+    "EXAMPLE_INVESTOR_AGTECH",
+    "EXAMPLE_INVESTOR_CLIMATE",
     "EXAMPLE_INVESTOR_CORPORATE",
+    "EXAMPLE_INVESTOR_ENTERPRISE_AI",
+    "EXAMPLE_INVESTOR_FINTECH",
+    "EXAMPLE_MANDATES",
     "EXAMPLE_STARTUP",
+    "load_investor_upload",
     "investor_from_flat",
     "load_example_batch",
     "load_example_investor",

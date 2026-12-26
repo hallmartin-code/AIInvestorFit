@@ -494,8 +494,9 @@ def score_ownership(
         f"Ownership basis: {basis}",
     ]
     if mandate.will_lead and startup.money("raise_amount"):
+        who = investor.identity.display_firm or investor.identity.name or "The investor"
         evidence.append(
-            "Investor is willing to lead, so a larger allocation may be negotiable."
+            f"{who} is willing to lead, so a larger allocation may be negotiable."
         )
     return _score("ownership", max_points, credit, rationale, evidence)
 

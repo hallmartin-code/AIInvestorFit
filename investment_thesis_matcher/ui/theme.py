@@ -240,6 +240,15 @@ p, li, label, span, div{ color: var(--ink-300); }
   background:rgba(53,190,187,.10) !important; border:1px solid var(--teal) !important;
   color:var(--ink-100) !important;
 }
+/* A download button may also carry the primary kind, whose dark label colour
+   is meant for the coral gradient. On the dark teal fill the label must be light. */
+[data-testid="stDownloadButton"] button p,
+[data-testid="stDownloadButton"] button span,
+[data-testid="stDownloadButton"] button div,
+[data-testid="stDownloadButton"] [data-testid="stBaseButton-primary"] p{
+  color:var(--ink-100) !important;
+}
+[data-testid="stDownloadButton"] button:hover{ background:rgba(53,190,187,.18) !important; }
 
 /* ---- inputs ----------------------------------------------------------- */
 
@@ -348,7 +357,7 @@ def inject(wide: bool = False, upload_hint: str = "") -> None:
     # and platform-specific variants (apple-touch, manifest, theme colour).
     st.markdown(_FAVICON_LINKS, unsafe_allow_html=True)
     st.markdown(_CSS, unsafe_allow_html=True)
-    hint = upload_hint or "Click to choose a document"
+    hint = upload_hint or "Click to choose a file"
     st.markdown(
         "<style>[data-testid='stFileUploaderDropzoneInstructions'] > div::after{"
         f'content:"{hint}";' "}</style>",
@@ -360,6 +369,34 @@ def inject(wide: bool = False, upload_hint: str = "") -> None:
             "{max-width:100% !important;}</style>",
             unsafe_allow_html=True,
         )
+
+
+_TYPE_LABELS = {
+    "pdf": ".pdf", "pptx": ".pptx", "ppt": ".ppt", "docx": ".docx", "doc": ".doc",
+    "json": ".json", "csv": ".csv",
+}
+
+
+def upload_hint_text(types, max_mb: Optional[int] = None, lead: str = "Click to choose a file") -> str:
+    """The two-line dropzone hint for one uploader, from the types it accepts."""
+    listed = "  \u00b7  ".join(_TYPE_LABELS.get(t.lower().lstrip("."), "." + t.lower().lstrip(".")) for t in types)
+    tail = f"  \u00b7  up to {max_mb} MB" if max_mb else ""
+    # \\A is the CSS newline escape, so the hint renders on two lines.
+    return f"{lead}\\A {listed}{tail}"
+
+
+def uploader_hint(key: str, types, max_mb: Optional[int] = None, lead: str = "Click to choose a file") -> None:
+    """Give the uploader with this ``key`` a hint naming the types it accepts.
+
+    Streamlit marks a keyed element's container with ``st-key-<key>``, so the
+    rule beats the page-wide default hint for that one uploader only.
+    """
+    hint = upload_hint_text(types, max_mb, lead).replace('"', "")
+    st.markdown(
+        f"<style>.st-key-{key} [data-testid='stFileUploaderDropzoneInstructions'] > div::after"
+        f'{{content:"{hint}" !important;}}</style>',
+        unsafe_allow_html=True,
+    )
 
 
 def brand_lockup() -> None:

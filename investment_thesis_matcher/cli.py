@@ -422,7 +422,7 @@ def _add_llm_flags(parser: argparse.ArgumentParser) -> None:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="investment-thesis-matcher",
-        description="TEN Capital Investment Thesis Matcher",
+        description="TEN Capital AI Investor Fit Score",
     )
     parser.add_argument("--log-level", default=None, help="DEBUG, INFO, WARNING, ERROR")
     subparsers = parser.add_subparsers(dest="command", required=True)

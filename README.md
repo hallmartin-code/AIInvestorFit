@@ -1,4 +1,4 @@
-# TEN Capital — Investment Thesis Matcher
+# TEN Capital — AI Investor Fit Score
 
 A production-ready Python application that scores how well a startup matches an
 investor's stated investment thesis, explains the reasoning behind the score,
@@ -121,27 +121,30 @@ Two surfaces over one engine.
 
 The TEN Capital one-pager design: dark navy ground, the tri-colour logo mark and
 its matching ambient glow, a gradient hairline across the card, and the
-Sora / Inter / JetBrains Mono type stack. Pick a mandate, drop in a document,
-get the PDF.
+Sora / Inter / JetBrains Mono type stack. Pick or upload an investor's mandate,
+drop in a deck, and get a thesis-fit score with the recommendation and the
+reasons behind it, as a PDF, an editable Word report and a JSON record.
 
 ```
 ┌──────────────────────────────────────┐
-│  ● INVESTOR FIT                      │
-│  Pitch Deck → Investor One-Pager     │
+│  ● AI INVESTOR FIT SCORE             │
+│  Pitch Deck → Investor Thesis Fit    │
 │                                      │
-│  MATCH AGAINST                       │
+│  INVESTOR MANDATE                    │
 │  [ Meridian Health Ventures      ▾ ] │
+│  (or upload the investor's own .json │
+│   / .csv mandate right here)         │
 │                                      │
-│  DOCUMENT                            │
+│  PITCH DECK OR EXECUTIVE SUMMARY     │
 │  ┌ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┐  │
 │    Click to choose a document        │
 │    .pdf · .pptx · .docx · up to 40MB │
 │  └ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ┘  │
 │                                      │
-│  [    Generate one-pager PDF     ]   │
+│  [  Score against this mandate   ]   │
 │                                      │
 │  …emailed to Info@tencapital.group   │
-│  ( Claude claude-opus-5 )( Email on )│
+│  ( Claude claude-opus-5-5 )( Email on )│
 └──────────────────────────────────────┘
 ```
 
@@ -149,10 +152,10 @@ Four things were added to the original design, each earning its place:
 
 | Addition | Why |
 |---|---|
-| **Mandate picker** | The engine scores against a specific investor. Saved mandates from the database lead; the bundled examples follow. |
+| **Mandate picker** | The engine scores against a specific investor. An investor can upload their own mandate (.json profile, or a CSV / flat JSON with columns such as `name, firm, stages, sectors, geographies, check_min, check_max`); saved mandates from the database follow, then fictional examples across health tech, agtech, fintech, climate and enterprise software / AI. |
 | **Staged progress** | A full run takes 90–120 seconds. Four steps — reading, scoring, writing, emailing — light up in sequence so it never looks hung. |
-| **Result state** | Score, constraint status, recommendation and confidence as tri-colour tiles, the rationale, an expander with the fit and concerns, the download, and the email confirmation with its message id. |
-| **Capability chips** | `Claude claude-opus-5` / `Email on` sit under the fold. A deployment missing a key says so on screen instead of silently degrading. |
+| **Result state** | Score, constraint status, recommendation and data confidence as tri-colour tiles, the rationale, an expander with the fit and concerns, three downloads (PDF to share, Word to edit, JSON record for systems), and the email confirmation with its message id. |
+| **Capability chips** | `Claude claude-opus-5-5` / `Email on` sit under the fold. A deployment missing a key says so on screen instead of silently degrading. |
 
 The disclosure line and the accepted formats are rendered from live settings, so
 the page cannot promise something the configuration does not do.
@@ -321,6 +324,24 @@ Typical `FAIL` conditions:
 Every failed constraint is explained, with the mandate clause and the deck
 evidence that triggered it.
 
+### The thesis-core gate
+
+A `Preference`-level sector cannot fail a constraint, so on its own an off-sector
+deck with clean deal mechanics could still total 60-70 and read as `INTRODUCE`
+while the analysis lists the sector and return gaps as material mismatches. The
+gate stops the headline from contradicting the findings:
+
+| Finding (on real data, not a neutral award) | Effect |
+|---|---|
+| Sector below 20% of its points, **or** both sector and return potential below 50% of their points (the core is held to a stricter line than the 35% used elsewhere) | Score capped at 45, `DO NOT INTRODUCE` |
+| Sector **or** return potential alone below 50% of its points | Score capped at 64, `REVIEW FURTHER` at best |
+
+The rationale names the mismatched components and states the raw score before
+the cap. Missing data never trips the gate; it lowers confidence instead. All
+thresholds are in `RecommendationBands` (`material_mismatch_ratio`, `core_mismatch_ratio`,
+`core_dimensions`, `off_thesis_sector_ratio`, `off_thesis_score_cap`,
+`core_mismatch_score_cap`).
+
 ---
 
 ## Confidence
@@ -447,9 +468,9 @@ python -m investment_thesis_matcher.cli doctor
 ```
 
 ```
-Claude API: claude-opus-5 at high effort, key sk-ant-api0...PAAA - deck extraction, written analysis
+Claude API: claude-opus-5-5 at high effort, key sk-ant-api0...PAAA - deck extraction, written analysis
 
-OK - claude-opus-5 responded in 2.0s using key sk-ant-api0...PAAA.
+OK - claude-opus-5-5 responded in 2.0s using key sk-ant-api0...PAAA.
 ```
 
 Locally `.env` overrides the machine environment, so a stale `ANTHROPIC_API_KEY`
@@ -490,7 +511,7 @@ Sidebar toggles, CLI flags and environment variables all reach the same settings
 python -m investment_thesis_matcher.cli match --investor a.json --startup deck.pdf
 python -m investment_thesis_matcher.cli match ... --no-llm          # engine only
 python -m investment_thesis_matcher.cli match ... --effort medium   # ~2x faster
-python -m investment_thesis_matcher.cli match ... --model claude-sonnet-5
+python -m investment_thesis_matcher.cli match ... --model claude-sonnet-5-5
 ```
 
 Every run reports which path it took, and the JSON record carries an
@@ -539,8 +560,8 @@ python -m investment_thesis_matcher.cli doctor --send-test
 ```
 
 ```
-Claude API: claude-opus-5 at high effort, key sk-ant-api0...PAAA - deck extraction, written analysis
-  OK - claude-opus-5 responded in 2.4s using key sk-ant-api0...PAAA.
+Claude API: claude-opus-5-5 at high effort, key sk-ant-api0...PAAA - deck extraction, written analysis
+  OK - claude-opus-5-5 responded in 2.4s using key sk-ant-api0...PAAA.
 
 Email: TEN Capital Matcher <matcher@tencapital.group> -> Info@tencapital.group (key re_WWj...5hag, attaching PDF + JSON)
   domain tencapital.group: verified / sending enabled
@@ -613,7 +634,7 @@ In **Railway → your service → Variables**. Never put the key in the repo:
 | Variable | Value |
 |---|---|
 | `ANTHROPIC_API_KEY` | your key from console.anthropic.com |
-| `ITM_LLM_MODEL` | `claude-opus-5` |
+| `ITM_LLM_MODEL` | `claude-opus-5-5` |
 | `ITM_LLM_EFFORT` | `high`, or `medium` for faster/cheaper runs |
 | `ITM_DATABASE_PATH` | `/data/ten_capital_matches.sqlite3` (see step 3) |
 | `RESEND_API_KEY` | your key from resend.com/api-keys |
@@ -660,11 +681,11 @@ This runs the key/model/connectivity check inside the deployed environment.
 
 ### Cost control in production
 
-Each full analysis is roughly $0.28-0.34 at `claude-opus-5` / `high`. The system
+Each full analysis is roughly $0.22-0.27 at `claude-opus-5-5` / `high`. The system
 prompts sit behind a cache breakpoint, so repeat runs in the same window bill
 the prefix at about a tenth of the input rate — the measured second run cost
 $0.279 against $0.336 for the first. To cut spend further: `ITM_LLM_EFFORT=medium`,
-`ITM_LLM_MODEL=claude-sonnet-5`, or `ITM_LLM_EXTRACTION=false` to keep the
+`ITM_LLM_MODEL=claude-sonnet-5-5`, or `ITM_LLM_EXTRACTION=false` to keep the
 written analysis but read decks with the rules.
 
 ---
@@ -963,8 +984,8 @@ Stated plainly, because they matter to how the output should be read:
   and writes the prose; it never sets a score. That means the scoring still
   matches vocabulary, taxonomies and arithmetic rather than understanding a
   novel business model the way a partner would.
-- **The LLM stages cost money and time.** Roughly $0.28-0.34 and 90-120 seconds
-  per full analysis at `claude-opus-5` / `high`. Both are tunable; neither is
+- **The LLM stages cost money and time.** Roughly $0.22-0.27 and 90-120 seconds
+  per full analysis at `claude-opus-5-5` / `high`. Both are tunable; neither is
   required for the app to work.
 - **Extraction verification is necessary, not sufficient.** It proves a value was
   printed on the cited slide. It cannot prove the deck's claim is true.

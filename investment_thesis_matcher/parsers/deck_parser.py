@@ -22,6 +22,7 @@ from typing import Callable, Dict, List, Optional, Pattern, Sequence, Tuple
 
 from ..models.startup import DataPoint, Provenance, SlideRef, StartupProfile
 from ..utils.normalization import (
+    SECTOR_KEYWORDS,
     clean_text,
     normalize_sectors,
     normalize_stage,
@@ -171,6 +172,8 @@ RULES: List[ExtractionRule] = [
     ExtractionRule(
         "valuation",
         [
+            # "$15M post-money cap": the figure comes before the label.
+            rx(MONEY + r"\s*(?:pre|post)[- ]?money(?:\s+(?:valuation|cap))?"),
             rx(r"(?:pre-?money|post-?money)\s*(?:valuation)?" + GAP + MONEY),
             rx(r"(?:valuation cap|val\.? cap|cap of|cap:)" + GAP + MONEY),
             rx(r"\bvaluation\b" + GAP + MONEY),
@@ -579,6 +582,65 @@ _GENERIC_TITLES = {
 # --------------------------------------------------------------------------- #
 
 
+_TEAM_TITLE_RE = rx(
+    r"^\s*(?:the |our |meet the )?(?:team|leadership|founders?|founding team|"
+    r"management(?: team)?|advisors?|board)\b"
+)
+
+
+def is_team_slide(slide: SlideRef) -> bool:
+    """A team / leadership slide: biographies, not a description of the company.
+
+    Founders' past roles (an ag-lender, a bank CFO) must never classify the
+    company's sector, so sector evidence skips these slides.
+    """
+    title = clean_text(slide.title or "")
+    if title and _TEAM_TITLE_RE.search(title):
+        return True
+    role_lines = sum(
+        1
+        for line in (slide.text or "").splitlines()
+        if len(clean_text(line)) <= 110 and _TITLE_ROLE_RE.search(line)
+    )
+    return role_lines >= 2
+
+
+def company_text(slides: Sequence[SlideRef]) -> str:
+    """Deck text describing the company itself: every slide except team bios."""
+    return " ".join(slide.text for slide in slides if slide.text and not is_team_slide(slide))
+
+
+def reconcile_sector(profile: StartupProfile) -> None:
+    """Collapse a blended sector ("Fintech / agriculture") to the product's sector.
+
+    When the stated sector maps onto several canonical sectors, keep the one the
+    company's own slides (team bios excluded) support most strongly.
+    """
+    point = profile.point("sector")
+    if not point.is_present or not profile.slides:
+        return
+    stated = normalize_sectors(clean_text(str(point.value)), limit=3)
+    if len(stated) < 2:
+        return
+    evidence = normalize_sectors(company_text(profile.slides), limit=len(SECTOR_KEYWORDS))
+    chosen = next((sector for sector in evidence if sector in stated), None)
+    if chosen is None:
+        return
+    profile.set(
+        "sector",
+        DataPoint(
+            value=sector_label(chosen),
+            source=point.source,
+            confidence=min(point.confidence, 0.8),
+            provenance=point.provenance,
+            note=(
+                f"Stated as '{clean_text(str(point.value))}'; resolved to "
+                f"{sector_label(chosen)} from the company's own slides."
+            ),
+        ),
+    )
+
+
 def _apply_rule(rule: ExtractionRule, slides: Sequence[SlideRef]) -> Optional[DataPoint]:
     """Return the first believable match for a rule, with its slide reference."""
     for pattern in rule.patterns:
@@ -621,24 +683,186 @@ def _apply_sections(profile: StartupProfile, slides: Sequence[SlideRef]) -> None
             break
 
 
+_BULLET_SPLIT_RE = re.compile(r"\n|\s[-*\u2022\u25aa\u25cf\u2013\u2014]\s(?=[A-Z0-9])")
+_BULLET_RE = re.compile(r"^\s*(?:[-*\u2022\u25aa\u25cf\u2013\u2014>]+|\d+[.)])\s*")
+# Where a person's "Name, Role" ends and the biography begins.
+_BIO_SPLIT_RE = re.compile(r"\s*(?::|\s[-\u2013\u2014|]\s|[\u2013\u2014|(;])\s*")
+_NAME_WORD = r"[A-Z][A-Za-z'\u2019.\-]+"
+_NAME_RE = re.compile(rf"^(?:Dr\.?\s+)?{_NAME_WORD}(?:\s+{_NAME_WORD}){{1,3}}$")
+_NOT_A_NAME = {
+    "head", "chief", "vice", "president", "director", "manager", "team", "our",
+    "the", "meet", "advisor", "advisors", "board", "founder", "co-founder",
+    "leadership", "management",
+}
+
+
+def _looks_like_name(text: str) -> bool:
+    words = text.split()
+    if not _NAME_RE.match(text) or _TITLE_ROLE_RE.search(text):
+        return False
+    return words[0].lower().strip(".") not in _NOT_A_NAME
+
+
+_CAP_WORD = r"[A-Z][a-z'\u2019\-]+\.?"
+_INLINE_PERSON_RE = re.compile(
+    rf"(?P<name>(?:Dr\.?\s+)?{_CAP_WORD}(?:\s+{_CAP_WORD}){{1,3}}),\s+"
+    r"(?P<role>[^,:;()|\n]{2,60}?)"
+    rf"(?=\s*(?:[:;|(\n]|\s[-\u2013\u2014]\s|$)|\s+(?:Dr\.?\s+)?{_CAP_WORD}\s+{_CAP_WORD},)"
+)
+
+
+def _inline_people(text: str) -> List[Tuple[str, str]]:
+    """Every "Name, Role" pair in running text, where line breaks were lost.
+
+    "Team Dr. Priya Raman, Co-Founder and CEO Marcus Bell, Co-Founder and CTO"
+    gives two people.
+    """
+    people: List[Tuple[str, str]] = []
+    for match in _INLINE_PERSON_RE.finditer(text):
+        words = match.group("name").split()
+        while words and words[0].lower().strip(".:") in _NOT_A_NAME:
+            words = words[1:]
+        name = " ".join(words)
+        role = clean_text(match.group("role"))
+        if name and _looks_like_name(name) and _TITLE_ROLE_RE.search(role):
+            people.append((name, role))
+    return people
+
+
+def _person_from_line(line: str) -> Optional[Tuple[str, str]]:
+    """Read "Name, Role: bio" (or "Name - Role", "Role Name") into (name, role)."""
+    head = _BIO_SPLIT_RE.split(_BULLET_RE.sub("", line), maxsplit=1)[0]
+    parts = [clean_text(part) for part in head.split(",") if clean_text(part)]
+    if len(parts) >= 2 and _looks_like_name(parts[0]):
+        role = ", ".join(parts[1:3])
+        if _TITLE_ROLE_RE.search(role):
+            return parts[0], role
+    # "Dana Whitlock - CEO: ..." splits the role into the bio segment.
+    segments = [clean_text(seg) for seg in _BIO_SPLIT_RE.split(_BULLET_RE.sub("", line)) if clean_text(seg)]
+    if len(segments) >= 2 and _looks_like_name(segments[0]) and len(segments[1]) <= 60:
+        if _TITLE_ROLE_RE.search(segments[1]):
+            return segments[0], segments[1]
+    # "CEO Dana Whitlock"
+    match = _TITLE_ROLE_RE.match(head)
+    if match:
+        rest = clean_text(head[match.end():]).lstrip(",&- ").strip()
+        if _looks_like_name(rest):
+            return rest, clean_text(head[: match.end()])
+    return None
+
+
 def _extract_people(slides: Sequence[SlideRef]) -> Tuple[List[str], List[str]]:
-    """Split people lines into founders and other executives."""
+    """Read the leadership on the deck's team slides as ("Name, Role") entries.
+
+    Returns ``(founders, team)``: ``team`` is everyone named with a role, CEO and
+    CTO included; ``founders`` only those the deck itself calls a founder.
+    """
     founders: List[str] = []
-    executives: List[str] = []
+    team: List[str] = []
+    seen: set = set()
+
+    def add(name: str, role: str) -> None:
+        key = name.lower()
+        if key in seen:
+            return
+        seen.add(key)
+        entry = f"{name}, {role}"
+        team.append(entry)
+        if "founder" in role.lower():
+            founders.append(entry)
+
     for slide in slides:
-        for line in slide.text.splitlines():
-            candidate = clean_text(line)
-            if not candidate or len(candidate) > 110:
+        # PDF text often flattens bullets onto one line: "Team - Dana ... - Ravi ...".
+        units = _BULLET_SPLIT_RE.split(slide.text or "")
+        lines = [clean_text(line) for line in units if line and clean_text(line)]
+        pending_name: Optional[str] = None
+        for line in lines:
+            inline = _inline_people(_BULLET_RE.sub("", line))
+            if len(inline) > 1 or (inline and len(line) > 110):
+                for person in inline:
+                    add(*person)
+                pending_name = None
                 continue
-            if not _TITLE_ROLE_RE.search(candidate):
+            person = _person_from_line(line) or (inline[0] if inline else None)
+            if person:
+                add(*person)
+                pending_name = None
                 continue
-            lowered = candidate.lower()
-            if "founder" in lowered:
-                if candidate not in founders:
-                    founders.append(candidate)
-            elif candidate not in executives:
-                executives.append(candidate)
-    return founders[:8], executives[:8]
+            bare = _BULLET_RE.sub("", line)
+            if _looks_like_name(bare):
+                pending_name = bare
+                continue
+            # A name on one line and the role on the next.
+            if pending_name and len(line) <= 60 and _TITLE_ROLE_RE.search(line):
+                add(pending_name, _BIO_SPLIT_RE.split(line, maxsplit=1)[0])
+            pending_name = None
+    return founders[:8], team[:12]
+
+
+def _merge_people(existing: object, found: List[str]) -> Optional[List[str]]:
+    """Add rule-found people a reader missed; ``None`` when nothing is new."""
+    if isinstance(existing, str):
+        current = [part.strip() for part in re.split(r";|\n", existing) if part.strip()]
+    elif isinstance(existing, (list, tuple)):
+        current = [clean_text(str(item)) for item in existing if clean_text(str(item))]
+    else:
+        current = []
+    names = " ".join(current).lower()
+    added = [entry for entry in found if entry.split(",")[0].strip().lower() not in names]
+    if not added:
+        return None
+    ordered = added + current
+    # Keep the deck's order where a reader dropped people: rule order first.
+    found_order = {entry.split(",")[0].strip().lower(): i for i, entry in enumerate(found)}
+    ordered.sort(key=lambda e: found_order.get(e.split(",")[0].strip().lower(), len(found)))
+    return ordered
+
+
+_YEAR_MONEY_RE = re.compile(
+    r"\b(?:FY\s?)?(20\d{2})[A-Za-z]?\b[^\d$\n]{0,30}?\$\s?(\d[\d,]*(?:\.\d+)?\s*(?:k|m|mm|bn|b|thousand|million|billion)?)"
+    r"(?P<tail>[^\n;]{0,25})",
+    FLAGS,
+)
+_ESTIMATE_RE = re.compile(r"\b(?:est\.?|estimated?|projected?|forecast|target|plan(?:ned)?|e)\b|\(\s*e\s*\)", FLAGS)
+
+
+def derive_revenue_growth(slides: Sequence[SlideRef]) -> Optional[DataPoint]:
+    """Year-on-year revenue growth from two dated revenue figures on one slide.
+
+    "FY2025 revenue $160,000; FY2026 revenue $430,000 (estimate)" gives 168.75%,
+    labelled as calculated and noting when the later year is an estimate.
+    """
+    for slide in slides:
+        text = slide.text or ""
+        if not re.search(r"revenue|sales|arr\b", text, FLAGS):
+            continue
+        figures: Dict[int, Tuple[float, bool]] = {}
+        for match in _YEAR_MONEY_RE.finditer(text):
+            window = text[max(0, match.start() - 40): match.end()]
+            if not re.search(r"revenue|sales|arr\b", window, FLAGS):
+                continue
+            amount = _money("$" + match.group(2))
+            if not amount:
+                continue
+            year = int(match.group(1))
+            if year not in figures:
+                figures[year] = (amount, bool(_ESTIMATE_RE.search(match.group("tail") or "")))
+        years = sorted(figures)
+        for earlier, later in zip(years, years[1:]):
+            if later - earlier != 1:
+                continue
+            (base, _), (current, estimate) = figures[earlier], figures[later]
+            if base <= 0:
+                continue
+            growth = round((current - base) / base * 100, 2)
+            note = (
+                f"Calculated from {earlier} revenue (${base:,.0f}) and {later} revenue "
+                f"(${current:,.0f}{', an estimate' if estimate else ''})."
+            )
+            point = DataPoint.calculated(growth, slide.label, 0.6 if estimate else 0.75)
+            point.note = note
+            return point
+    return None
 
 
 _FILENAME_NOISE = re.compile(
@@ -751,17 +975,40 @@ def extract_fields(profile: StartupProfile) -> StartupProfile:
         if point is not None:
             profile.set(rule.key, point)
 
-    _apply_sections(profile, slides)
-
-    founders, executives = _extract_people(slides)
+    # People first, so the team slide becomes a list of names, not a text blob.
+    founders, team = _extract_people(slides)
     if founders and not profile.point("founders").is_present:
         profile.set("founders", DataPoint.extracted(founders, "Team slides", 0.7))
-    if executives and not profile.point("executive_team").is_present:
-        profile.set("executive_team", DataPoint.extracted(executives, "Team slides", 0.65))
+    if team:
+        current = profile.point("executive_team")
+        if not current.is_present:
+            profile.set("executive_team", DataPoint.extracted(team, "Team slides", 0.7))
+        else:
+            merged = _merge_people(current.value, team)
+            if merged:
+                profile.set(
+                    "executive_team",
+                    DataPoint(
+                        value=merged,
+                        source=current.source,
+                        confidence=current.confidence,
+                        provenance=current.provenance,
+                        note="Leaders missing from the first read were added from the team slide.",
+                    ),
+                )
+
+    _apply_sections(profile, slides)
+
+    if not profile.point("revenue_growth_pct").is_present:
+        growth = derive_revenue_growth(slides)
+        if growth is not None:
+            profile.set("revenue_growth_pct", growth)
 
     # -- inferred sector classification (explicitly labelled) --------------- #
+    reconcile_sector(profile)
     if not profile.point("sector").is_present:
-        blob = " ".join(slide.text for slide in slides)
+        # Team bios describe the founders' careers, not the company's market.
+        blob = company_text(slides)
         sectors = normalize_sectors(blob, limit=2)
         if sectors:
             profile.set(
@@ -772,13 +1019,7 @@ def extract_fields(profile: StartupProfile) -> StartupProfile:
                     0.5,
                 ),
             )
-            if len(sectors) > 1 and not profile.point("subsector").is_present:
-                profile.set(
-                    "subsector",
-                    DataPoint.inferred(
-                        sector_label(sectors[1]), "Inferred from deck language", 0.4
-                    ),
-                )
+            # A second keyword sector is not a subsector, so none is guessed.
 
     # -- product / description ---------------------------------------------- #
     if not profile.point("description").is_present:

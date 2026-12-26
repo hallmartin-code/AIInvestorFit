@@ -479,7 +479,9 @@ class ThesisMatcher:
             if dimension_key in failed_dimensions:
                 continue  # already reported as a violation
             severity = (
-                MismatchSeverity.MATERIAL if component.ratio < 0.35 else MismatchSeverity.MINOR
+                MismatchSeverity.MATERIAL
+                if component.ratio < self._mismatch_line(component.key)
+                else MismatchSeverity.MINOR
             )
             points.append(
                 MisalignmentPoint(
@@ -559,6 +561,64 @@ class ThesisMatcher:
     # ------------------------------------------------------------------ #
     # Recommendation
     # ------------------------------------------------------------------ #
+
+    def material_mismatches(
+        self, components: Sequence[ComponentScore]
+    ) -> List[ComponentScore]:
+        """Components scored on real data that fall below the material line."""
+        return [
+            component
+            for component in components
+            if not component.neutral_award
+            and component.ratio < self._mismatch_line(component.key)
+        ]
+
+    def _mismatch_line(self, key: str) -> float:
+        """The material-mismatch ratio for a component; stricter on the core."""
+        bands = self.config.bands
+        if key in bands.core_dimensions:
+            return max(bands.core_mismatch_ratio, bands.material_mismatch_ratio)
+        return bands.material_mismatch_ratio
+
+    def core_mismatch_gate(
+        self, components: Sequence[ComponentScore]
+    ) -> Optional[Tuple[float, Recommendation, str]]:
+        """Score cap and recommendation ceiling from thesis-core mismatches.
+
+        Returns ``None`` when sector and return potential are not materially
+        mismatched. Otherwise returns ``(score_cap, worst_allowed, rationale)``.
+        """
+        bands = self.config.bands
+        core = [
+            component
+            for component in self.material_mismatches(components)
+            if component.key in bands.core_dimensions
+        ]
+        if not core:
+            return None
+
+        described = " and ".join(
+            f"{component.label.lower()} ({component.display})" for component in core
+        )
+        sector = next((c for c in core if c.key == "sector"), None)
+        off_thesis = len(core) >= 2 or (
+            sector is not None and sector.ratio < bands.off_thesis_sector_ratio
+        )
+        if off_thesis:
+            return (
+                bands.off_thesis_score_cap,
+                Recommendation.DO_NOT_INTRODUCE,
+                f"Material mismatch on {described}: the company sits outside the core "
+                "of this investor's thesis, so an introduction would not be a good use "
+                "of the investor's time, whatever the deal mechanics.",
+            )
+        return (
+            bands.core_mismatch_score_cap,
+            Recommendation.REVIEW_FURTHER,
+            f"Material mismatch on {described}. Other dimensions fit, but this sits at "
+            "the core of the thesis; confirm it with the investor before making an "
+            "introduction.",
+        )
 
     def recommend(
         self,
@@ -710,19 +770,35 @@ class ThesisMatcher:
 
         raw_score = total_score(components)
         score = raw_score
+        cap_reason = ""
         if status == ConstraintStatus.FAIL:
             score = min(score, self.config.bands.fail_score_cap)
+            cap_reason = "a hard mandate constraint is unmet"
         elif status == ConstraintStatus.REVIEW:
             score = min(score, self.config.bands.review_score_cap)
+            cap_reason = "a hard mandate constraint is unmet"
+
+        # Thesis-core gate: material mismatches on sector / returns govern the
+        # call, so the headline can never contradict the findings beneath it.
+        gate = self.core_mismatch_gate(components)
+        if gate is not None and status != ConstraintStatus.FAIL:
+            gate_cap, _, _ = gate
+            if score > gate_cap:
+                score = gate_cap
+                cap_reason = "the analysis found a material mismatch on the thesis core"
 
         confidence = self.compute_confidence(investor, startup, components)
         recommendation, rationale = self.recommend(
             score, status, confidence.overall, constraints
         )
+        if gate is not None and status != ConstraintStatus.FAIL:
+            _, gate_recommendation, gate_rationale = gate
+            if recommendation.rank < gate_recommendation.rank:
+                recommendation, rationale = gate_recommendation, gate_rationale
         if score != raw_score:
             rationale += (
-                f" (Raw weighted score {raw_score:.0f}/100 was capped at {score:.0f} because a "
-                "hard mandate constraint is unmet.)"
+                f" (Raw weighted score {raw_score:.0f}/100 was capped at {score:.0f} because "
+                f"{cap_reason}.)"
             )
 
         objections = generate_objections(

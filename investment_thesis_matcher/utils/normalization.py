@@ -49,6 +49,22 @@ def clean_text(value: Optional[str]) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+_MD_EMPHASIS = re.compile(r"(\*\*|__|\*|`)(?=\S)(.+?)(?<=\S)\1")
+_MD_LEFTOVER = re.compile(r"\*\*|__|`|^#{1,6}\s+|^\s*[-*•]\s+", re.MULTILINE)
+
+
+def strip_markdown(value: Optional[str]) -> str:
+    """Plain text from model prose: drop emphasis markers, headings and bullets.
+
+    Report text is rendered into HTML, PDF and Word by our own code, so stray
+    ``**bold**`` from a model would otherwise print literally.
+    """
+    if not value:
+        return ""
+    text = _MD_EMPHASIS.sub(r"\2", str(value))
+    return clean_text(_MD_LEFTOVER.sub("", text))
+
+
 def slugify(value: Optional[str]) -> str:
     """Lower-case, punctuation-free key suitable for dictionary lookups."""
     text = clean_text(value).lower()

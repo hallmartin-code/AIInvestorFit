@@ -67,13 +67,11 @@ def main() -> None:
         layout="wide" if mode == CONSOLE else "centered",
         initial_sidebar_state="expanded" if mode == CONSOLE else "collapsed",
     )
+    # Each uploader sets its own hint from the types it accepts
+    # (theme.uploader_hint); the page-wide default names none.
     theme.inject(
         wide=mode == CONSOLE,
-        # \\A is the CSS newline escape, so the hint renders on two lines.
-        upload_hint=(
-            "Click to choose a document\\A .pdf  ·  .pptx  ·  .docx  ·  up to "
-            f"{CONFIG.max_upload_mb} MB"
-        ),
+        upload_hint=f"Click to choose a file\\A up to {CONFIG.max_upload_mb} MB",
     )
 
     if mode == CONSOLE:

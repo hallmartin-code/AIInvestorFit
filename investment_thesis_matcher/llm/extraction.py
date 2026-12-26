@@ -36,6 +36,7 @@ from ..utils.normalization import (
     parse_year,
     tokenize,
 )
+from ..parsers.deck_parser import is_team_slide
 from .client import ClaudeClient, LLMRefusal, LLMUnavailable, get_client
 from .config import LLMSettings
 from .prompts import EXTRACTION_SYSTEM, deck_user_message
@@ -48,6 +49,10 @@ logger = logging.getLogger(__name__)
 QUOTE_OVERLAP_THRESHOLD = 0.6
 
 _LIST_SPLIT = re.compile(r"\s*[;\n]\s*|\s+\|\s+")
+
+# Fields that classify the company itself and so may not be evidenced by
+# founders' biographies.
+_COMPANY_DESCRIPTOR_KEYS = {"sector", "subsector"}
 
 
 @dataclass
@@ -150,6 +155,15 @@ def _accept(
         outcome.warnings.append(
             f"'{FIELD_REGISTRY[key].label}' cited '{entry.source}', which is not a "
             "slide in this deck; discarded."
+        )
+        return
+
+    if key in _COMPANY_DESCRIPTOR_KEYS and is_team_slide(slide):
+        outcome.rejected += 1
+        outcome.warnings.append(
+            f"'{FIELD_REGISTRY[key].label}' was cited from the team slide "
+            f"({slide.label}); a founder's background is not the company's "
+            "sector, so it was discarded."
         )
         return
 

@@ -1,0 +1,69 @@
+{
+  "profile_id": "furrowline-agrifood-ventures",
+  "identity": {
+    "name": "Marisol Okafor",
+    "firm": "Furrowline AgriFood Ventures",
+    "investor_type": "Venture capital fund",
+    "website": "https://furrowline.example.com",
+    "email": "marisol.okafor@furrowline.example.com",
+    "location": "Des Moines, IA"
+  },
+  "mandate": {
+    "stages": ["Seed", "Series A"],
+    "sectors": ["Agriculture / Food"],
+    "subsectors": ["precision agriculture", "farm finance", "crop analytics", "supply chain traceability", "soil health"],
+    "geographies": ["United States", "Canada"],
+    "check_min": 500000,
+    "check_max": 3000000,
+    "check_typical": 1500000,
+    "target_ownership_pct": 10.0,
+    "will_lead": true,
+    "follow_on_capacity": true,
+    "business_models": ["B2B SaaS", "B2B", "Marketplace"],
+    "minimum_traction": "Paid pilots with growers or ag retailers",
+    "constraint_levels": {
+      "stage": "Strong preference",
+      "sector": "Requirement",
+      "geography": "Strong preference",
+      "check_size": "Preference"
+    }
+  },
+  "return_profile": {
+    "target_multiple": 8.0,
+    "investment_horizon_years": 8.0,
+    "exit_expectations": "Strategic acquisition by an ag input, equipment or grain company",
+    "preferred_exit_paths": ["Strategic acquisition"],
+    "risk_tolerance": "Moderate"
+  },
+  "strategic_interests": {
+    "technology_themes": ["remote sensing", "farm data platforms", "agronomic machine learning"],
+    "market_themes": ["farm profitability", "input cost reduction", "regenerative agriculture"],
+    "distribution_opportunities": ["ag retail cooperatives", "farm credit lenders"],
+    "impact_goals": ["soil carbon", "water efficiency"]
+  },
+  "exclusions": {
+    "excluded_sectors": ["Web3 / Digital Assets"],
+    "excluded_business_models": ["B2C"],
+    "competitive_conflicts": []
+  },
+  "portfolio": [
+    {
+      "company": "Rootstock Analytics",
+      "sector": "Agriculture / Food",
+      "subsector": "soil health measurement",
+      "geography": "Lincoln, NE",
+      "stage": "Series A",
+      "business_model": "B2B SaaS",
+      "status": "Active",
+      "description": "Soil sampling and carbon measurement software for agronomists."
+    }
+  ],
+  "consent": {
+    "data_source": "Example mandate bundled with the app (fictional)",
+    "consent_status": "Implied",
+    "permission_store_profile": true,
+    "permission_use_for_matching": true,
+    "permission_to_contact": null,
+    "notes": "Fictional example for demonstration."
+  }
+}

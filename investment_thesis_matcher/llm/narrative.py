@@ -31,7 +31,7 @@ from ..models.match_result import (
     MismatchSeverity,
     Objection,
 )
-from ..utils.normalization import clean_text, truncate
+from ..utils.normalization import clean_text, strip_markdown, truncate
 from .client import ClaudeClient, LLMRefusal, LLMUnavailable, get_client
 from .config import LLMSettings
 from .prompts import NARRATIVE_SYSTEM
@@ -86,6 +86,8 @@ def build_brief(result: MatchResult, investor: Optional[InvestorProfile] = None)
             "name": result.investor_name,
             "firm": result.investor_firm,
             "type": result.investor_type,
+            # Never a bare first name: it can collide with a founder's.
+            "refer_to_as": result.investor_firm or result.investor_name,
         },
         "mandate": result.mandate_snapshot,
         "startup": {"name": result.startup_name, "facts": snapshot, "sources": sources},
@@ -179,8 +181,8 @@ def _merge_alignment(narrative: MatchNarrative, result: MatchResult) -> List[Ali
         points.append(
             AlignmentPoint(
                 dimension=dimensions[min(index, len(dimensions) - 1)],
-                headline=truncate(bullet.headline, 70),
-                detail=clean_text(bullet.detail),
+                headline=truncate(strip_markdown(bullet.headline), 70),
+                detail=strip_markdown(bullet.detail),
                 weight=100.0 - index,
             )
         )
@@ -205,8 +207,8 @@ def _merge_misalignment(
             MisalignmentPoint(
                 dimension=existing.dimension,
                 severity=existing.severity,  # severity stays engine-owned
-                headline=truncate(bullet.headline, 70),
-                detail=clean_text(bullet.detail),
+                headline=truncate(strip_markdown(bullet.headline), 70),
+                detail=strip_markdown(bullet.detail),
                 evidence=existing.evidence,
             )
         )
@@ -225,14 +227,14 @@ def _merge_objections(narrative: MatchNarrative, result: MatchResult) -> List[Ob
     seen = {objection.title.lower() for objection in merged}
     priority = 90.0
     for item in narrative.objections:
-        title = truncate(clean_text(item.title), 50)
+        title = truncate(strip_markdown(item.title), 50)
         if not title or title.lower() in seen:
             continue
         seen.add(title.lower())
         merged.append(
             Objection(
                 title=title,
-                rationale=clean_text(item.rationale),
+                rationale=strip_markdown(item.rationale),
                 tied_to=clean_text(item.tied_to) or "Recorded mandate",
                 severity=_SEVERITY_WORDS.get(clean_text(item.severity).lower(), "Medium"),
                 priority=priority,
@@ -246,14 +248,14 @@ def _merge_diligence(narrative: MatchNarrative, result: MatchResult) -> List[Dil
     items: List[DiligenceItem] = []
     priority = 100.0
     for entry in narrative.diligence[:5]:
-        question = clean_text(entry.question)
+        question = strip_markdown(entry.question)
         if not question:
             continue
         items.append(
             DiligenceItem(
                 question=question,
                 category=truncate(clean_text(entry.category), 28) or "Diligence",
-                why_it_matters=clean_text(entry.why_it_matters),
+                why_it_matters=strip_markdown(entry.why_it_matters),
                 priority=priority,
             )
         )
@@ -262,7 +264,7 @@ def _merge_diligence(narrative: MatchNarrative, result: MatchResult) -> List[Dil
 
 
 def _merge_rationale(narrative: MatchNarrative, result: MatchResult) -> str:
-    rationale = clean_text(narrative.recommendation_rationale) or result.recommendation_rationale
+    rationale = strip_markdown(narrative.recommendation_rationale) or result.recommendation_rationale
     # The score cap is a fact about the engine, not an opinion; it must survive.
     if "capped" in result.recommendation_rationale and "capped" not in rationale:
         tail = result.recommendation_rationale[result.recommendation_rationale.index("(Raw"):]
@@ -308,7 +310,7 @@ def write_narrative(
     result.diligence = _merge_diligence(narrative, result)
     result.recommendation_rationale = _merge_rationale(narrative, result)
 
-    summary = clean_text(narrative.portfolio_summary)
+    summary = strip_markdown(narrative.portfolio_summary)
     if summary and result.portfolio_analysis.data_available:
         result.portfolio_analysis.summary = summary
 
