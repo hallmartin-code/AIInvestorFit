@@ -155,13 +155,13 @@ def send_test_email(
         subject=f"{settings.subject_prefix} Notification test",
         html=(
             '<div style="font:400 14px/1.6 Arial,Helvetica,sans-serif;color:#1C2126;">'
-            "<p>This is a test from the TEN Capital Investment Thesis Matcher.</p>"
+            "<p>This is a test from the TEN Capital AI Investor Fit Score.</p>"
             f"<p>Sender: {settings.sender}<br>Recipients: {', '.join(settings.to)}</p>"
             "<p>If you received this, analysis notifications will be delivered here.</p>"
             "</div>"
         ),
         text=(
-            "Test from the TEN Capital Investment Thesis Matcher.\n"
+            "Test from the TEN Capital AI Investor Fit Score.\n"
             f"Sender: {settings.sender}\nRecipients: {', '.join(settings.to)}\n"
             "If you received this, analysis notifications will be delivered here."
         ),

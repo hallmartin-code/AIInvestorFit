@@ -1,0 +1,70 @@
+{
+  "profile_id": "ledgerpoint-capital",
+  "identity": {
+    "name": "Theo Abernathy",
+    "firm": "Ledgerpoint Capital",
+    "investor_type": "Venture capital fund",
+    "website": "https://ledgerpoint.example.com",
+    "email": "theo.abernathy@ledgerpoint.example.com",
+    "location": "New York, NY"
+  },
+  "mandate": {
+    "stages": ["Seed", "Series A"],
+    "sectors": ["Fintech"],
+    "subsectors": ["embedded finance", "payments infrastructure", "SMB lending", "compliance automation", "treasury management"],
+    "geographies": ["North America", "United Kingdom"],
+    "check_min": 1000000,
+    "check_max": 5000000,
+    "check_typical": 2500000,
+    "target_ownership_pct": 12.0,
+    "will_lead": true,
+    "follow_on_capacity": true,
+    "business_models": ["B2B SaaS", "Usage-based", "B2B"],
+    "minimum_traction": "Live with paying customers and processing volume",
+    "minimum_revenue": 300000,
+    "constraint_levels": {
+      "stage": "Strong preference",
+      "sector": "Requirement",
+      "geography": "Requirement",
+      "check_size": "Strong preference"
+    }
+  },
+  "return_profile": {
+    "target_multiple": 10.0,
+    "investment_horizon_years": 7.0,
+    "exit_expectations": "Acquisition by a bank, card network or payments platform, or IPO",
+    "preferred_exit_paths": ["Strategic acquisition", "IPO"],
+    "risk_tolerance": "High"
+  },
+  "strategic_interests": {
+    "technology_themes": ["real-time payments", "underwriting models", "open banking APIs"],
+    "market_themes": ["SMB financial operations", "regulatory technology"],
+    "partnership_interests": ["sponsor banks"]
+  },
+  "exclusions": {
+    "excluded_sectors": ["Web3 / Digital Assets", "gambling"],
+    "excluded_business_models": ["B2C"],
+    "regulatory_restrictions": ["payday lending"],
+    "competitive_conflicts": []
+  },
+  "portfolio": [
+    {
+      "company": "Clearbook",
+      "sector": "Fintech",
+      "subsector": "accounts payable automation",
+      "geography": "Austin, TX",
+      "stage": "Series A",
+      "business_model": "B2B SaaS",
+      "status": "Active",
+      "description": "Accounts payable and vendor payment automation for mid-market finance teams."
+    }
+  ],
+  "consent": {
+    "data_source": "Example mandate bundled with the app (fictional)",
+    "consent_status": "Implied",
+    "permission_store_profile": true,
+    "permission_use_for_matching": true,
+    "permission_to_contact": null,
+    "notes": "Fictional example for demonstration."
+  }
+}

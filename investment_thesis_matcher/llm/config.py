@@ -16,16 +16,20 @@ from dataclasses import dataclass, field, replace
 from typing import Optional
 
 # Model IDs are complete as-is; never append a date suffix.
-DEFAULT_MODEL = "claude-opus-5"
+DEFAULT_MODEL = "claude-opus-5-5"
+# Set explicitly on every call: claude-opus-5-5 defaults to "medium" otherwise.
 DEFAULT_EFFORT = "high"
 VALID_EFFORTS = ("low", "medium", "high", "xhigh", "max")
 
-# Published rates for claude-opus-5, USD per million tokens. Used only for the
-# cost estimate shown in the UI; billing is whatever Anthropic invoices.
+# Published rates, USD per million tokens. Used only for the cost estimate
+# shown in the UI; billing is whatever Anthropic invoices.
 PRICE_PER_MTOK = {
+    "claude-opus-5-5": (4.00, 20.00),
     "claude-opus-5": (5.00, 25.00),
     "claude-opus-4-8": (5.00, 25.00),
+    "claude-sonnet-5-5": (2.00, 10.00),
     "claude-sonnet-5": (2.00, 10.00),
+    "claude-haiku-5-5": (0.10, 0.50),
     "claude-haiku-4-5": (1.00, 5.00),
 }
 
@@ -119,7 +123,7 @@ class LLMSettings:
         return replace(self, **{k: v for k, v in kwargs.items() if v is not None})
 
     def price_per_mtok(self) -> tuple:
-        return PRICE_PER_MTOK.get(self.model, (5.00, 25.00))
+        return PRICE_PER_MTOK.get(self.model, PRICE_PER_MTOK[DEFAULT_MODEL])
 
 
 def load_llm_settings() -> LLMSettings:

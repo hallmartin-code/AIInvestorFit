@@ -1,0 +1,68 @@
+{
+  "profile_id": "keystone-software-partners",
+  "identity": {
+    "name": "Priya Raman",
+    "firm": "Keystone Software Partners",
+    "investor_type": "Venture capital fund",
+    "website": "https://keystone-software.example.com",
+    "email": "priya.raman@keystone-software.example.com",
+    "location": "San Francisco, CA"
+  },
+  "mandate": {
+    "stages": ["Pre-Seed", "Seed", "Series A"],
+    "sectors": ["Software / SaaS", "Artificial Intelligence", "Cybersecurity"],
+    "subsectors": ["developer tools", "AI agents", "data infrastructure", "identity security", "vertical SaaS"],
+    "geographies": ["United States"],
+    "check_min": 500000,
+    "check_max": 4000000,
+    "check_typical": 2000000,
+    "target_ownership_pct": 10.0,
+    "will_lead": true,
+    "follow_on_capacity": true,
+    "business_models": ["B2B SaaS", "Usage-based"],
+    "minimum_traction": "Design partners or early paying customers",
+    "constraint_levels": {
+      "stage": "Strong preference",
+      "sector": "Requirement",
+      "geography": "Preference",
+      "check_size": "Strong preference"
+    }
+  },
+  "return_profile": {
+    "target_multiple": 10.0,
+    "investment_horizon_years": 7.0,
+    "exit_expectations": "Strategic acquisition by a platform vendor, or IPO",
+    "preferred_exit_paths": ["Strategic acquisition", "IPO"],
+    "risk_tolerance": "High"
+  },
+  "strategic_interests": {
+    "technology_themes": ["large language models", "workflow automation", "observability"],
+    "market_themes": ["developer productivity", "enterprise AI adoption"],
+    "platform_opportunities": ["cloud marketplaces"]
+  },
+  "exclusions": {
+    "excluded_sectors": ["Web3 / Digital Assets"],
+    "excluded_business_models": ["B2C", "Hardware"],
+    "competitive_conflicts": []
+  },
+  "portfolio": [
+    {
+      "company": "Tracewell",
+      "sector": "Software / SaaS",
+      "subsector": "observability",
+      "geography": "Seattle, WA",
+      "stage": "Seed",
+      "business_model": "Usage-based",
+      "status": "Active",
+      "description": "Tracing and cost observability for LLM applications."
+    }
+  ],
+  "consent": {
+    "data_source": "Example mandate bundled with the app (fictional)",
+    "consent_status": "Implied",
+    "permission_store_profile": true,
+    "permission_use_for_matching": true,
+    "permission_to_contact": null,
+    "notes": "Fictional example for demonstration."
+  }
+}

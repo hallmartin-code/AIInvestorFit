@@ -71,6 +71,17 @@ figure as printed.
 5. Prefer the company's own claim over your inference. `sector`, \
 `business_model` and `stage` should reflect how the deck describes itself.
 
+5a. `sector` is the market the company's product serves, cited from a \
+company, product, problem/solution or market slide. Never take it from the team \
+slide: a founder's background (for example a CEO who previously worked in \
+agricultural lending) says nothing about the company's sector. Give one sector, \
+not a blend of the product's market and the team's history.
+
+5b. `executive_team` lists every person the team slide names with a role, as \
+"Name, Role" strings, in the deck's order: CEO and CTO included, not only the \
+first or last line. `founders` lists only people the deck itself calls a \
+founder or co-founder; leave it empty rather than guess.
+
 6. Lower `confidence` honestly. Use 1.0 only when the deck states the value \
 plainly on one slide. Use 0.5–0.7 when you are combining slides, reading a \
 chart, or resolving an ambiguity.
@@ -116,6 +127,17 @@ A generic venture risk that this investor never expressed is not an objection.
 possibly"), no filler openers, no restating the question.
 - Honest about severity. If a constraint failed, say so plainly. If nothing is \
 wrong, say that rather than manufacturing a concern to fill a slot.
+
+FORMATTING AND NAMING
+
+- Plain text only. No Markdown: no asterisks, underscores, backticks, headings \
+or bullet characters. The renderer adds its own emphasis.
+- Every money figure carries its currency symbol and unit, written the same way \
+throughout: "$1.25M", "$900K", "$15M post-money", "$272.73M exit". Never write a \
+bare "1.25M".
+- Refer to the investor by firm name (or full name if no firm is given), never \
+by a first name alone. Refer to company people by full name and role. Founders \
+and investors can share first names, and a lone first name is ambiguous.
 
 LENGTH IS A HARD CONSTRAINT
 The report is exactly one page and text is truncated to fit. Headlines under 60 \

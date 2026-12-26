@@ -17,6 +17,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from ..utils.normalization import (
     clean_text,
+    format_money,
     normalize_business_model,
     normalize_geography,
     normalize_sector,
@@ -107,7 +108,7 @@ FIELD_REGISTRY: Dict[str, FieldSpec] = {
         _spec("gross_margin_pct", "Gross margin", C.COMMERCIAL, T.PERCENT),
         _spec("customer_count", "Customer count", C.COMMERCIAL, T.NUMBER),
         _spec("user_count", "User count", C.COMMERCIAL, T.NUMBER),
-        _spec("retention_pct", "Retention", C.COMMERCIAL, T.PERCENT),
+        _spec("retention_pct", "Net revenue retention", C.COMMERCIAL, T.PERCENT),
         _spec("customer_concentration", "Customer concentration", C.COMMERCIAL, T.TEXT),
         _spec("contracts", "Contracts", C.COMMERCIAL, T.TEXT),
         _spec("pipeline", "Pipeline", C.COMMERCIAL, T.TEXT),
@@ -233,6 +234,29 @@ class SlideRef(BaseModel):
     label: str
     text: str = ""
     title: Optional[str] = None
+
+
+def display_value(key: str, value: Any) -> str:
+    """A field value as an analyst would write it: $3M, 121%, "A; B", 2021."""
+    if value in (None, "", [], {}):
+        return ""
+    spec = FIELD_REGISTRY.get(key)
+    kind = spec.type if spec else FieldType.TEXT
+    if isinstance(value, (list, tuple, set)):
+        return "; ".join(clean_text(str(item)) for item in value if clean_text(str(item)))
+    if kind == FieldType.MONEY:
+        amount = parse_money(value) if not isinstance(value, (int, float)) else float(value)
+        return format_money(amount) if amount is not None else clean_text(str(value))
+    if kind == FieldType.PERCENT:
+        pct = parse_percent(value) if not isinstance(value, (int, float)) else float(value)
+        return f"{pct:g}%" if pct is not None else clean_text(str(value))
+    if isinstance(value, float):
+        if kind == FieldType.YEAR or value.is_integer():
+            return f"{int(value):,}" if kind != FieldType.YEAR else str(int(value))
+        return f"{value:,.2f}".rstrip("0").rstrip(".")
+    if isinstance(value, int) and kind != FieldType.YEAR:
+        return f"{value:,}"
+    return clean_text(str(value))
 
 
 class StartupProfile(BaseModel):
@@ -423,6 +447,7 @@ class StartupProfile(BaseModel):
     # -- provenance report -------------------------------------------------- #
 
     def provenance_table(self) -> List[Dict[str, Any]]:
+        """One row per field. ``value`` is raw; ``display`` is formatted for people."""
         rows: List[Dict[str, Any]] = []
         for key, spec in FIELD_REGISTRY.items():
             point = self.point(key)
@@ -432,6 +457,7 @@ class StartupProfile(BaseModel):
                     "key": key,
                     "category": spec.category.value,
                     "value": point.value,
+                    "display": display_value(key, point.value),
                     "provenance": point.provenance.value,
                     "source": point.source or "",
                     "confidence": round(point.confidence, 2),
@@ -469,6 +495,7 @@ class StartupProfile(BaseModel):
 __all__ = [
     "CORE_FIELDS",
     "FIELD_REGISTRY",
+    "display_value",
     "FINANCIAL_FIELDS",
     "FieldCategory",
     "FieldSpec",

@@ -138,6 +138,23 @@ class RecommendationBands:
     # A REVIEW constraint caps the headline score below the INTRODUCE band.
     review_score_cap: float = 72.0
 
+    # Thesis-core gates. A component scoring below ``material_mismatch_ratio``
+    # of its points (on real data, not a neutral award) is a material mismatch.
+    # On the thesis-core dimensions that must govern the call: a weighted total
+    # can otherwise read as a fit while the analysis reports an off-thesis
+    # sector and no return path.
+    material_mismatch_ratio: float = 0.35
+    core_dimensions: tuple = ("sector", "return_potential")
+    # The thesis core is held to a stricter line: a sector scoring 7.6/20
+    # (0.38) next to a 0/10 return path is two core mismatches, not one.
+    core_mismatch_ratio: float = 0.50
+    # A sector this far off (or two core mismatches together) is off-thesis:
+    # DO NOT INTRODUCE, and the score is capped so it cannot read as a fit.
+    off_thesis_sector_ratio: float = 0.20
+    off_thesis_score_cap: float = 45.0
+    # A single core mismatch holds the call at REVIEW FURTHER, below INTRODUCE.
+    core_mismatch_score_cap: float = 64.0
+
 
 @dataclass(frozen=True)
 class ConfidenceWeights:
@@ -194,7 +211,7 @@ class BrandColors:
 class AppConfig:
     """Top-level application configuration."""
 
-    app_name: str = "TEN Capital Investment Thesis Matcher"
+    app_name: str = "AI Investor Fit Score | TEN Capital"
     organization: str = "TEN Capital"
     pdf_footer: str = "TEN Capital — Confidential — For Authorized Recipients Only"
     report_title: str = "INVESTMENT THESIS MATCH"

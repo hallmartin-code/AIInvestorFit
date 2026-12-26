@@ -1,6 +1,7 @@
 """Report renderers: one-page PDF, structured JSON record, and the blank
 structure template that defines the report's sections and fields."""
 
+from .docx_export import DOCX_MIME, build_docx, generate_docx_bytes
 from .json_export import (
     RECORD_TYPE,
     SCHEMA_VERSION,
@@ -25,7 +26,10 @@ from .template import (
 )
 
 __all__ = [
+    "DOCX_MIME",
     "OnePageReport",
+    "build_docx",
+    "generate_docx_bytes",
     "RECORD_TYPE",
     "SCHEMA_VERSION",
     "TEMPLATE_PATH",

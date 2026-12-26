@@ -1,0 +1,68 @@
+{
+  "profile_id": "northwind-transition-fund",
+  "identity": {
+    "name": "Ingrid Solberg",
+    "firm": "Northwind Transition Fund",
+    "investor_type": "Venture capital fund",
+    "website": "https://northwind-transition.example.com",
+    "email": "ingrid.solberg@northwind-transition.example.com",
+    "location": "Boston, MA"
+  },
+  "mandate": {
+    "stages": ["Seed", "Series A", "Series B"],
+    "sectors": ["Climate / Energy", "Industrial / Manufacturing"],
+    "subsectors": ["grid storage", "industrial decarbonization", "building electrification", "carbon management"],
+    "geographies": ["North America", "Europe"],
+    "check_min": 2000000,
+    "check_max": 10000000,
+    "check_typical": 5000000,
+    "target_ownership_pct": 15.0,
+    "will_lead": true,
+    "follow_on_capacity": true,
+    "business_models": ["Hardware", "B2B", "B2B SaaS"],
+    "minimum_traction": "Field pilot or signed offtake / LOI",
+    "constraint_levels": {
+      "stage": "Preference",
+      "sector": "Requirement",
+      "geography": "Strong preference",
+      "check_size": "Strong preference"
+    }
+  },
+  "return_profile": {
+    "target_multiple": 6.0,
+    "investment_horizon_years": 10.0,
+    "exit_expectations": "Strategic acquisition by a utility, OEM or energy major",
+    "preferred_exit_paths": ["Strategic acquisition", "IPO"],
+    "risk_tolerance": "High"
+  },
+  "strategic_interests": {
+    "technology_themes": ["long-duration storage", "electrochemistry", "heat pumps"],
+    "market_themes": ["emissions reduction", "grid reliability"],
+    "impact_goals": ["gigatonne-scale emissions reduction"]
+  },
+  "exclusions": {
+    "excluded_sectors": ["oil and gas exploration", "Web3 / Digital Assets"],
+    "excluded_business_models": ["B2C"],
+    "competitive_conflicts": []
+  },
+  "portfolio": [
+    {
+      "company": "Voltcell Storage",
+      "sector": "Climate / Energy",
+      "subsector": "grid-scale battery storage",
+      "geography": "Oslo, Norway",
+      "stage": "Series B",
+      "business_model": "Hardware",
+      "status": "Active",
+      "description": "Iron-air batteries for multi-day grid storage."
+    }
+  ],
+  "consent": {
+    "data_source": "Example mandate bundled with the app (fictional)",
+    "consent_status": "Implied",
+    "permission_store_profile": true,
+    "permission_use_for_matching": true,
+    "permission_to_contact": null,
+    "notes": "Fictional example for demonstration."
+  }
+}

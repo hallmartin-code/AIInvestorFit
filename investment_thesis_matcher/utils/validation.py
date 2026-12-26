@@ -177,10 +177,20 @@ def validate_startup(profile: StartupProfile) -> ValidationReport:
     if minimum is not None and raise_amount is not None and minimum > raise_amount:
         report.add_warning("Minimum investment exceeds the total round size.")
 
-    for key in ("gross_margin_pct", "retention_pct"):
+    # Gross margin cannot pass 100%; net revenue retention routinely does
+    # (121% NRR means existing customers grew their spend), so it only warns
+    # when it is negative or implausibly high.
+    plausible = {
+        "gross_margin_pct": ("Gross margin", 0.0, 100.0),
+        "retention_pct": ("Net revenue retention", 0.0, 300.0),
+    }
+    for key, (label, low, high) in plausible.items():
         value = profile.percent(key)
-        if value is not None and not 0 <= value <= 100:
-            report.add_warning(f"{key} is outside 0-100%; check the units.")
+        if value is not None and not low <= value <= high:
+            report.add_warning(
+                f"{label} of {value:g}% looks unlikely (expected {low:g}% to "
+                f"{high:g}%); check the figure on the deck."
+            )
 
     tam, sam, som = (profile.money("tam"), profile.money("sam"), profile.money("som"))
     if tam is not None and sam is not None and sam > tam:

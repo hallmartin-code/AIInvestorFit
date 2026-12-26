@@ -39,7 +39,7 @@ class TestAnalyzeSurface:
 
     def test_leads_with_the_analyzer_not_the_console(self, app: AppTest):
         labels = [button.label for button in app.button]
-        assert "Generate one-pager PDF" in labels
+        assert analyze.GO_LABEL in labels
         assert "Open the full console" in labels
 
     def test_offers_a_mandate_picker(self, app: AppTest):
@@ -163,4 +163,4 @@ class TestRouting:
         app.button(key="tc_console").click().run()
         app.button(key="tc_back").click().run()
         assert not app.exception
-        assert any(button.label == "Generate one-pager PDF" for button in app.button)
+        assert any(button.label == analyze.GO_LABEL for button in app.button)

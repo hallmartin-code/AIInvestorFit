@@ -55,6 +55,7 @@ from investment_thesis_matcher.parsers.deck_parser import DeckParseError
 from investment_thesis_matcher.reports.json_export import build_record, record_to_json
 from investment_thesis_matcher.reports.pdf_generator import generate_pdf_bytes
 from investment_thesis_matcher.storage.database import MatchDatabase
+from investment_thesis_matcher.ui import theme
 from investment_thesis_matcher.utils.normalization import (
     STAGE_LABELS,
     SECTOR_LABELS,
@@ -311,14 +312,10 @@ def _llm_settings() -> LLMSettings:
 def _email_settings() -> EmailSettings:
     """Environment settings with the sidebar controls applied on top."""
     settings = load_email_settings()
-    recipients = st.session_state.get("email_to")
+    # Recipients come only from ITM_EMAIL_TO (default Info@tencapital.group).
+    # A visitor cannot redirect reports sent from the TEN Capital address.
     return settings.with_overrides(
         enabled=st.session_state.get("email_enabled", settings.enabled),
-        to=(
-            [part.strip() for part in recipients.split(",") if part.strip()]
-            if recipients
-            else None
-        ),
     )
 
 
@@ -488,6 +485,7 @@ def tab_portfolio() -> None:
         "Leave empty and Portfolio Fit will score neutrally with reduced confidence."
     )
 
+    theme.uploader_hint("portfolio_csv", ["csv"], CONFIG.max_upload_mb)
     uploaded = st.file_uploader("Import portfolio CSV", type=["csv"], key="portfolio_csv")
     if uploaded is not None and st.button("Load CSV into the table"):
         path = _save_uploaded(uploaded)
@@ -563,6 +561,8 @@ def _startup_summary_frame(startups: List[StartupProfile]) -> pd.DataFrame:
 def tab_startups() -> None:
     st.subheader("4. Startup / Pitch Deck Upload")
 
+    theme.uploader_hint("deck_uploads", ["pdf", "pptx", "ppt"], CONFIG.max_upload_mb)
+    theme.uploader_hint("startup_json_uploads", ["json"], CONFIG.max_upload_mb)
     decks = st.file_uploader(
         "Upload pitch decks (PDF or PPTX). Multiple files are ranked against the mandate.",
         type=["pdf", "pptx", "ppt"],
@@ -638,10 +638,11 @@ def tab_startups() -> None:
     show_missing = st.checkbox("Show missing fields", value=False, key="show_missing_fields")
     if not show_missing:
         rows = [row for row in rows if row["provenance"] != "Missing"]
+    table = pd.DataFrame(rows)[
+        ["category", "field", "display", "provenance", "source", "confidence"]
+    ].rename(columns={"display": "value"})
     st.dataframe(
-        pd.DataFrame(rows)[
-            ["category", "field", "value", "provenance", "source", "confidence"]
-        ],
+        table,
         width="stretch",
         hide_index=True,
         height=320,
@@ -950,6 +951,7 @@ def render() -> None:
 
     with st.sidebar:
         st.header("Investor profile")
+        theme.uploader_hint("investor_json", ["json"], CONFIG.max_upload_mb)
         uploaded = st.file_uploader("Load investor JSON", type=["json"], key="investor_json")
         if uploaded is not None and st.button("Load profile"):
             payload = json.loads(uploaded.getvalue().decode("utf-8"))
@@ -1029,11 +1031,9 @@ def render() -> None:
                 key="email_enabled",
                 help="Sends the report and the JSON record after each analysis run.",
             )
-            st.text_input(
-                "Recipients",
-                value=", ".join(email_env.to),
-                key="email_to",
-                help="Comma separated. Defaults to ITM_EMAIL_TO.",
+            st.caption(
+                "Sends to " + ", ".join(f"`{address}`" for address in email_env.to)
+                + ". Recipients are set by ITM_EMAIL_TO on the server, not here."
             )
             if st.button("Send test email"):
                 with st.spinner("Sending via Resend..."):
